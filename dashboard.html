@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLOSSA — Personal Beauty Dashboard</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    /* =========================================================
+1. DASHBOARD COMMAND HEADER & 6-CARD FEATURE GRID
+       ========================================================= */
+    .dash-command-banner {
+      border-radius: 26px;
+      padding: 32px 34px;
+      background: linear-gradient(135deg, #FCE9EC 0%, #EFE5FC 54%, #E3F0FD 100%);
+      border: 1px solid #EBD5DF;
+      box-shadow: 0 16px 36px rgba(142, 22, 30, 0.055);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .dash-6-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .tilt-stage-3d {
+      perspective: 1000px;
+    }
+
+    .bento-card-3d {
+      position: relative;
+      height: 100%;
+      background: #FFFFFF;
+      border: 1px solid #F0DCE0;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 10px 24px rgba(142, 22, 30, 0.045);
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out, box-shadow 0.25s ease, border-color 0.25s ease;
+      will-change: transform;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .bento-card-3d:hover {
+      border-color: #DCABB6;
+      box-shadow: 0 18px 36px rgba(142, 22, 30, 0.11);
+    }
+
+    .tilt-pop-z {
+      transform: translateZ(20px);
+    }
+
+    .feature-icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #FCE9EC 0%, #F3E8FF 100%);
+      color: var(--burgundy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .nav-profile-icon-link {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: #FCE9EC;
+      border: 1px solid #EBD0D6;
+      color: var(--burgundy, #8E161E);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .nav-profile-icon-link:hover {
+      background: var(--burgundy, #8E161E);
+      border-color: var(--burgundy, #8E161E);
+      color: #FFFFFF;
+    }
+
+    /* =========================================================
+2. INTERACTIVE 6 FACE SHAPES SELECTOR
+       ========================================================= */
+    .faceshape-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .fs-choice-card {
+      position: relative;
+      background: #FAF5F4;
+      border: 1.5px solid #EFE0DC;
+      border-radius: 18px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .fs-choice-card:hover {
+      border-color: #D59CA7;
+      transform: translateY(-3px);
+      background: #FFFFFF;
+    }
+
+    .fs-choice-card.active {
+      background: #FFFFFF;
+      border-color: #8E161E;
+      box-shadow: 0 12px 24px rgba(142, 22, 30, 0.12);
+    }
+
+    .fs-active-badge {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #FCE9EC;
+      color: #8E161E;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    /* =========================================================
+3. PRODUCT & WARDROBE CARDS (FALLBACK STYLES TERJAMIN)
+       ========================================================= */
+    .makeup-4-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .item-card {
+      background: #FFFFFF;
+      border: 1px solid #F0DCE0;
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 8px 22px rgba(142, 22, 30, 0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .item-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px rgba(142, 22, 30, 0.09);
+    }
+
+    .item-brand {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--burgundy, #8E161E);
+      text-transform: uppercase;
+    }
+
+    .item-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-dark, #2B1A1D);
+      margin: 4px 0 6px;
+      line-height: 1.35;
+    }
+
+    .item-sub {
+      font-size: 12px;
+      color: var(--text-muted, #7A6266);
+      margin-bottom: 12px;
+    }
+
+    .shade-code-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11.5px;
+      color: #4A2B30;
+      background: #FAF3F4;
+      border: 1px solid #EED8DC;
+      border-radius: 999px;
+      padding: 4px 10px;
+      margin: 4px 0 14px;
+    }
+
+    .btn-shopee {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--burgundy, #8E161E);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.2s ease;
+    }
+
+    .btn-shopee:hover {
+      background: #6F1017;
+    }
+
+    /* =========================================================
+4. SECTION HEADERS & FILTER PILLS
+       ========================================================= */
+    .section-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .filter-pill-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip-btn {
+      padding: 7px 15px;
+      border-radius: 999px;
+      border: 1px solid #E5CFD3;
+      background: #FFFFFF;
+      color: var(--text-dark);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-chip-btn:hover {
+      border-color: var(--burgundy);
+      color: var(--burgundy);
+    }
+
+    .filter-chip-btn.active {
+      background: var(--burgundy);
+      border-color: var(--burgundy);
+      color: #FFFFFF;
+    }
+
+    /* =========================================================
+5. FOOTER
+       ========================================================= */
+    .glossa-footer {
+      background: #FFFFFF;
+      border-top: 2px solid var(--burgundy, #8E161E);
+      margin-top: 60px;
+      padding: 44px 24px 28px;
+    }
+
+    .glossa-footer-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 32px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid #EFE0DC;
+    }
+
+    .glossa-footer-link {
+      color: var(--text-dark, #2B1A1D);
+      text-decoration: none;
+      font-size: 13.5px;
+      transition: color 0.2s ease;
+    }
+
+    .glossa-footer-link:hover {
+      color: var(--burgundy, #8E161E);
+    }
+
+    @media (max-width: 960px) {
+      .dash-6-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .makeup-4-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .faceshape-selector-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .glossa-footer-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .dash-6-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .makeup-4-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .faceshape-selector-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="navbar">
+    <a href="dashboard.html" class="brand-logo">
+      <img src="assets/images/logo-glossa.png" alt="GLOSSA Logo" width="38" height="38"
+        onerror="this.style.display='none'" />
+      <span>GLOSSA</span>
+    </a>
+    <nav class="nav-links">
+      <a href="dashboard.html" class="active">Dashboard</a>
+      <a href="scan.html">AI Face Scan</a>
+      <a href="beauty-profile.html">Beauty Profile</a>
+      <a href="tryon-filter.html">AR Filter</a>
+      <a href="saved.html">Saved</a>
+    </nav>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span style="font-size:12.5px; font-weight:700; color:var(--burgundy);">
+        Hi, <span class="js-user-name">BEAUTIES</span>
+      </span>
+      <a href="profile.html" class="nav-profile-icon-link" title="Profile" aria-label="Profile">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. DASHBOARD COMMAND HEADER -->
+    <section class="dash-command-banner">
+      <div style="max-width:640px;">
+        <span class="badge-pill">PERSONAL BEAUTY WORKSPACE</span>
+        <h1 style="font-size:38px; margin:10px 0 6px; line-height:1.15;">
+          Welcome back, <span class="js-user-name" style="color:var(--burgundy);">BEAUTIES</span>
+        </h1>
+        <p style="font-size:14px; color:var(--text-muted); line-height:1.6; margin:0;">
+          Pantau hasil analisis <b>Skin Undertone</b> dan <b>Face Shape</b> Anda, coba AR Filter, pelajari tips
+          placement untuk ke-6 bentuk wajah, dan eksplorasi rekomendasi makeup serta warna pakaian Anda.
+        </p>
+      </div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <a href="scan.html" class="btn-primary" style="display:inline-flex; align-items:center; gap:8px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg>
+          <span>AI Face Scan</span>
+        </a>
+        <a href="tryon-filter.html" class="btn-outline">AR Filter</a>
+      </div>
+    </section>
+
+    <!-- 2. 6 FEATURE CARDS (SELARAS DENGAN LANDING PAGE) -->
+    <section style="margin-bottom:36px;">
+      <div class="dash-6-grid">
+        <div class="tilt-stage-3d">
+          <div class="bento-card-3d" data-tilt-3d data-tilt-max="7">
+            <div class="tilt-pop-z">
+              <div class="feature-icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+              </div>
+              <h3 style="font-size:20px; margin-bottom:5px;">AI Skin & Face Scan</h3>
+              <p style="font-size:12.5px; color:var(--text-muted); line-height:1.55; margin-bottom:14px;">
+                Menganalisis Skin Undertone (Cool, Warm, Neutral) dan mendeteksi struktur bentuk wajah Anda secara
+                otomatis dari kamera.
+              </p>
+            </div>
+            <a href="scan.html" class="btn-outline btn-sm" style="width:100%;">Buka AI Scanner</a>
+          </div>
+        </div>
+
+        <div class="tilt-stage-3d">
+          <div class="bento-card-3d" data-tilt-3d data-tilt-max="7">
+            <div class="tilt-pop-z">
+              <div class="feature-icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+                  <line x1="9" y1="9" x2="9.01" y2="9" />
+                  <line x1="15" y1="9" x2="15.01" y2="9" />
+                </svg>
+              </div>
+              <h3 style="font-size:20px; margin-bottom:5px;">AR Virtual Makeup Filter</h3>
+              <p style="font-size:12.5px; color:var(--text-muted); line-height:1.55; margin-bottom:14px;">
+                Uji coba langsung berbagai pilihan warna makeup secara virtual di wajah Anda untuk memastikan tampilan
+                menyatu alami dengan kulit.
+              </p>
+            </div>
+            <a href="tryon-filter.html" class="btn-outline btn-sm" style="width:100%;">Coba AR Filter</a>
+          </div>
+        </div>
+
+        <div class="tilt-stage-3d">
+          <div class="bento-card-3d" data-tilt-3d data-tilt-max="7">
+            <div class="tilt-pop-z">
+              <div class="feature-icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+              </div>
+              <h3 style="font-size:20px; margin-bottom:5px;">Face Shape Placement Tips</h3>
+              <p style="font-size:12.5px; color:var(--text-muted); line-height:1.55; margin-bottom:14px;">
+                Panduan praktis titik aplikasi contour, blush, dan highlighter sesuai bentuk wajah agar proporsi wajah
+                terlihat seimbang.
+              </p>
+            </div>
+            <a href="#faceShapePlacementSection" class="btn-outline btn-sm" style="width:100%;">Lihat Placement Tips</a>
+          </div>
+        </div>
+
+        <div class="tilt-stage-3d">
+          <div class="bento-card-3d" data-tilt-3d data-tilt-max="7">
+            <div class="tilt-pop-z">
+              <div class="feature-icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <path d="M16 10a4 4 0 0 1-8 0" />
+                </svg>
+              </div>
+              <h3 style="font-size:20px; margin-bottom:5px;">Direct Shop Makeup Products</h3>
+              <p style="font-size:12.5px; color:var(--text-muted); line-height:1.55; margin-bottom:14px;">
+                Rekomendasi produk makeup beserta kode shade yang sesuai dengan hasil undertone Anda, lengkap dengan
+                tautan langsung ke Shopee.
+              </p>
+            </div>
+            <a href="#dashboardMakeupSection" class="btn-outline btn-sm" style="width:100%;">Lihat Produk Makeup</a>
+          </div>
+        </div>
+
+        <div class="tilt-stage-3d">
+          <div class="bento-card-3d" data-tilt-3d data-tilt-max="7">
+            <div class="tilt-pop-z">
+              <div class="feature-icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="5 3 19 12 5 21 5 3" />
+                </svg>
+              </div>
+              <h3 style="font-size:20px; margin-bottom:5px;">Direct Link Video Tutorial</h3>
+              <p style="font-size:12.5px; color:var(--text-muted); line-height:1.55; margin-bottom:14px;">
+                Tautan video tutorial makeup dari TikTok dan YouTube yang disesuaikan dengan hasil undertone dan bentuk
+                wajah Anda.
+              </p>
+            </div>
+            <a href="#dashboardTutorialSection" class="btn-outline btn-sm" style="width:100%;">Tonton Tutorial</a>
+          </div>
+        </div>
+
+        <div class="tilt-stage-3d">
+          <div class="bento-card-3d" data-tilt-3d data-tilt-max="7">
+            <div class="tilt-pop-z">
+              <div class="feature-icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="13.5" cy="6.5" r=".5" />
+                  <circle cx="17.5" cy="10.5" r=".5" />
+                  <circle cx="8.5" cy="7.5" r=".5" />
+                  <circle cx="6.5" cy="12.5" r=".5" />
+                  <path
+                    d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+                </svg>
+              </div>
+              <h3 style="font-size:20px; margin-bottom:5px;">Wardrobe Color Guide</h3>
+              <p style="font-size:12.5px; color:var(--text-muted); line-height:1.55; margin-bottom:14px;">
+                Panduan memilih warna pakaian—seperti t-shirt, kemeja, dan blouse—sesuai undertone agar kulit tampak
+                cerah dan tidak terlihat kusam.
+              </p>
+            </div>
+            <a href="#dashboardWardrobeSection" class="btn-outline btn-sm" style="width:100%;">Buka Wardrobe Guide</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE 6 FACE SHAPES + PLACEMENT TIPS -->
+    <section id="faceShapePlacementSection" class="panel-box" style="margin-bottom:36px;">
+      <div style="margin-bottom:18px;">
+        <span class="badge-pill">6 FACE SHAPES & PLACEMENT TIPS</span>
+        <h2 style="font-size:30px; margin-top:6px;">Panduan Placement Makeup untuk 6 Bentuk Wajah</h2>
+        <p id="dashFaceShapeSubtext" style="font-size:13.5px; color:var(--text-muted); margin-top:4px;">
+          Bentuk wajah hasil scan Anda ditandai aktif. Klik bentuk wajah mana pun di bawah ini untuk melihat titik
+          aplikasi <b>Contour</b>, <b>Blush</b>, dan <b>Highlighter</b>.
+        </p>
+      </div>
+      <div class="faceshape-selector-grid" id="dashSixFaceShapesGrid"></div>
+      <div id="dashFaceShapeTipsDetail"
+        style="background:#FFFDFC; border:1px solid #EFE0DC; border-radius:20px; padding:22px;"></div>
+    </section>
+
+    <!-- 4. UNDERTONE CORE COLORS -->
+    <section class="panel-box" style="margin-bottom:42px;">
+      <div id="dashUndertoneCoreColors"></div>
+    </section>
+
+    <!-- 5. REKOMENDASI PRODUK MAKEUP -->
+    <section id="dashboardMakeupSection" style="margin-bottom:48px;">
+      <div class="section-header-bar">
+        <div>
+          <span class="badge-pill">DIRECT SHOP MAKEUP</span>
+          <h2 style="font-size:32px; margin-top:6px;">Rekomendasi Produk Makeup Sesuai Undertone</h2>
+          <p style="font-size:13px; color:var(--text-muted); margin-top:3px;">
+            Shade otomatis menyesuaikan dengan hasil undertone Anda, lengkap dengan tombol menuju produk di Shopee.
+          </p>
+        </div>
+        <div class="filter-pill-group" id="dashMakeupUtFilter">
+          <button type="button" class="filter-chip-btn" data-ut="Cool"
+            onclick="switchDashboardMakeupUndertone('Cool', this)">Cool</button>
+          <button type="button" class="filter-chip-btn" data-ut="Warm"
+            onclick="switchDashboardMakeupUndertone('Warm', this)">Warm</button>
+          <button type="button" class="filter-chip-btn" data-ut="Neutral"
+            onclick="switchDashboardMakeupUndertone('Neutral', this)">Neutral</button>
+        </div>
+      </div>
+      <div class="makeup-4-grid" id="dashboardMakeupGrid"></div>
+      <div id="dashboardMakeupSeeMoreWrap" style="display:none; text-align:center; margin-top:22px;">
+        <button type="button" id="dashboardMakeupSeeMoreBtn" class="btn-outline"
+          style="min-width:210px; font-weight:700;" onclick="toggleDashboardMakeupSeeMore()">See More</button>
+      </div>
+    </section>
+
+    <!-- 6. WARDROBE COLOR GUIDE -->
+    <section id="dashboardWardrobeSection" style="margin-bottom:48px;">
+      <div class="section-header-bar">
+        <div>
+          <span class="badge-pill">WARDROBE COLOR GUIDE</span>
+          <h2 style="font-size:32px; margin-top:6px;">Panduan Warna Pakaian (T-Shirt, Kemeja & Blouse)</h2>
+          <p style="font-size:13px; color:var(--text-muted); margin-top:3px;">
+            Klik pilihan warna pada setiap item untuk melihat tampilan warna pakaian yang membuat kulit tampak lebih
+            cerah.
+          </p>
+        </div>
+        <div class="filter-pill-group" id="dashWardrobeCatFilter">
+          <button type="button" class="filter-chip-btn active"
+            onclick="filterDashboardWardrobe('all', this)">Semua</button>
+          <button type="button" class="filter-chip-btn"
+            onclick="filterDashboardWardrobe('T-Shirt', this)">T-Shirt</button>
+          <button type="button" class="filter-chip-btn"
+            onclick="filterDashboardWardrobe('Kemeja', this)">Kemeja</button>
+          <button type="button" class="filter-chip-btn"
+            onclick="filterDashboardWardrobe('Blouse', this)">Blouse</button>
+        </div>
+      </div>
+      <div class="grid-3" id="dashboardOutfitGrid"></div>
+    </section>
+
+    <!-- 7. VIDEO TUTORIAL MAKEUP -->
+    <section id="dashboardTutorialSection" style="margin-bottom:24px;">
+      <div class="section-header-bar">
+        <div>
+          <span class="badge-pill">CURATED VIDEO TUTORIALS</span>
+          <h2 id="dashTutorialHeadline" style="font-size:32px; margin-top:6px;">Tutorial Makeup Sesuai Hasil Scan Anda</h2>
+        </div>
+      </div>
+      <div class="grid-3" id="dashboardTutorialGrid"></div>
+    </section>
+  </main>
+
+  <footer class="glossa-footer">
+    <div class="glossa-footer-grid">
+      <div>
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+          <img src="assets/images/logo-glossa.png" alt="GLOSSA" width="34" height="34"
+            onerror="this.style.display='none'" />
+          <strong
+            style="font-family:'Cormorant Garamond',serif; font-size:24px; color:var(--burgundy, #8E161E);">GLOSSA</strong>
+        </div>
+        <p style="font-size:13px; color:var(--text-muted, #7A6266); line-height:1.6; max-width:340px; margin:0;">
+          Platform AI Personal Color & Face Shape Stylist untuk membantu menemukan shade makeup, tips placement wajah,
+          video tutorial, dan palet warna Wardrobe paling harmonis.
+        </p>
+      </div>
+
+      <div>
+        <div
+          style="font-size:12.5px; font-weight:800; color:var(--burgundy, #8E161E); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:12px;">
+          Navigation</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <a href="dashboard.html" class="glossa-footer-link">Dashboard</a>
+          <a href="scan.html" class="glossa-footer-link">AI Face Scan</a>
+          <a href="beauty-profile.html" class="glossa-footer-link">Beauty Profile</a>
+          <a href="saved.html" class="glossa-footer-link">Saved</a>
+          <a href="tryon-filter.html" class="glossa-footer-link">AR Filter</a>
+        </div>
+      </div>
+
+      <div>
+        <div
+          style="font-size:12.5px; font-weight:800; color:var(--burgundy, #8E161E); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:12px;">
+          Official Channels</div>
+        <div style="display:flex; flex-direction:column; gap:9px;">
+          <a href="https://shopee.co.id/glossa.beauty" target="_blank" rel="noopener noreferrer"
+            class="glossa-footer-link">Shopee Official GLOSSA</a>
+          <a href="https://www.tiktok.com/@glossa.beauty9" target="_blank" rel="noopener noreferrer"
+            class="glossa-footer-link">TikTok @glossa.beauty9</a>
+          <a href="https://www.instagram.com/yourglossa" target="_blank" rel="noopener noreferrer"
+            class="glossa-footer-link">Instagram @yourglossa</a>
+        </div>
+      </div>
+    </div>
+
+    <div
+      style="max-width:1200px; margin:18px auto 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--text-muted, #7A6266);">
+      <span>© 2026 GLOSSA Beauty AI. All rights reserved.</span>
+      <span>Discover Your Natural Beauty with GLOSSA</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/catalog-data.js"></script>
+  <script src="assets/js/main.js?v=20261129_07"></script>
+  <script>
+    function renderInteractiveSixFaceShapes(selectedShape, scannedShape, isScanned = false) {
+      const grid = document.getElementById('dashSixFaceShapesGrid');
+      if (!grid) return;
+
+      const shapes = ['Oval', 'Round', 'Square', 'Heart', 'Diamond', 'Oblong'];
+      grid.innerHTML = shapes
+        .map((shape) => {
+          const info = FACE_SHAPE_INFO[shape];
+          const isSelected = selectedShape && shape.toLowerCase() === selectedShape.toLowerCase();
+          const isUserScanned = isScanned && scannedShape && shape.toLowerCase() === scannedShape.toLowerCase();
+
+          return `
+            <div
+              class="fs-choice-card ${isSelected ? 'active' : ''}"
+              onclick="selectDashboardFaceShape('${shape}')"
+              role="button"
+              tabindex="0"
+            >
+              ${getFigmaFaceIllustrationHTML(shape, 'all', 96)}
+              <div style="font-size:13px; font-weight:800; color:var(--burgundy); margin-top:8px;">${info.title}</div>
+              <p style="font-size:10.5px; color:var(--text-muted); margin:4px 0 0; line-height:1.4;">${info.tagline}</p>
+              ${isUserScanned ? '<span class="fs-active-badge">Hasil Scan Anda</span>' : ''}
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function selectDashboardFaceShape(shape) {
+      const res = getActiveBeautyResult();
+      renderInteractiveSixFaceShapes(shape, res.faceShape, res.isScanned);
+      renderFaceShapePlacementTips('dashFaceShapeTipsDetail', shape);
+    }
+
+    function switchDashboardMakeupUndertone(ut, btnEl) {
+      document.querySelectorAll('#dashMakeupUtFilter .filter-chip-btn').forEach((b) => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      if (typeof renderDashboardMakeupGrid === 'function') {
+        renderDashboardMakeupGrid(ut);
+      }
+    }
+
+    function filterDashboardWardrobe(category, btnEl) {
+      document.querySelectorAll('#dashWardrobeCatFilter .filter-chip-btn').forEach((b) => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderOutfitCatalog(category, 'dashboardOutfitGrid');
+    }
+
+    function initDashboard3DTilt() {
+      document.querySelectorAll('[data-tilt-3d]').forEach((card) => {
+        const maxTilt = parseFloat(card.getAttribute('data-tilt-max') || '7');
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const rotateY = ((x / rect.width) - 0.5) * (maxTilt * 2);
+          const rotateX = (0.5 - (y / rect.height)) * (maxTilt * 2);
+          card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-3px)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const res = getActiveBeautyResult();
+
+      const subtextEl = document.getElementById('dashFaceShapeSubtext');
+      const detailEl = document.getElementById('dashFaceShapeTipsDetail');
+      const tutorialTitle = document.getElementById('dashTutorialHeadline');
+
+      if (res.isScanned) {
+        if (subtextEl) {
+          subtextEl.innerHTML = `Bentuk wajah hasil scan Anda (<b>${res.faceShape}</b>) ditandai aktif. Klik bentuk wajah mana pun di bawah ini untuk melihat titik aplikasi <b>Contour</b>, <b>Blush</b>, dan <b>Highlighter</b>.`;
+        }
+        if (tutorialTitle) {
+          tutorialTitle.textContent = `Tutorial Makeup Sesuai Hasil Scan Anda (${res.undertone} & ${res.faceShape})`;
+        }
+        selectDashboardFaceShape(res.faceShape);
+      } else {
+        if (subtextEl) {
+          subtextEl.innerHTML = `Anda belum melakukan AI Face Scan. Silakan klik salah satu dari 6 bentuk wajah di bawah ini untuk melihat panduan placement tips, atau scan wajah untuk menandai bentuk wajah Anda otomatis.`;
+        }
+        if (tutorialTitle) {
+          tutorialTitle.textContent = 'Rekomendasi Video Tutorial Makeup';
+        }
+        renderInteractiveSixFaceShapes(null, null, false);
+        if (detailEl) {
+          detailEl.innerHTML = `
+            <div style="text-align:center; padding:32px 20px; color:var(--text-muted);">
+              <div style="width:48px; height:48px; border-radius:50%; background:#FAF0F2; color:#8E161E; display:flex; align-items:center; justify-content:center; margin:0 auto 12px;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </div>
+              <h4 style="font-size:16px; font-weight:700; color:var(--burgundy); margin:0 0 6px;">Belum Ada Hasil AI Face Scan</h4>
+              <p style="font-size:13px; max-width:440px; margin:0 auto 16px; line-height:1.5;">
+                Akun Anda belum memiliki hasil scan wajah. Silakan lakukan AI Face Scan untuk mendeteksi bentuk wajah otomatis, atau klik salah satu dari 6 bentuk wajah di atas untuk melihat panduan placement tips.
+              </p>
+              <a href="scan.html" class="btn-primary" style="display:inline-flex; align-items:center; gap:6px; font-size:13px; padding:10px 18px;">
+                <span>Mulai AI Face Scan</span> →
+              </a>
+            </div>
+          `;
+        }
+      }
+
+      renderUndertoneCoreColors('dashUndertoneCoreColors');
+
+      const activeUtBtn = document.querySelector(`#dashMakeupUtFilter .filter-chip-btn[data-ut="${res.undertone}"]`);
+      switchDashboardMakeupUndertone(res.undertone, activeUtBtn);
+
+      renderOutfitCatalog('all', 'dashboardOutfitGrid');
+      renderTutorialPreview('dashboardTutorialGrid');
+      initDashboard3DTilt();
+    });
+  </script>
+</body>
+
+</html>

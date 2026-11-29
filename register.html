@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLOSSA — Create Account</title>
+  <meta name="auth-public" content="true" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #FDF8F7 0%, #F9ECEE 100%);
+    }
+
+    .auth-main-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 20px;
+    }
+
+    .auth-card-clean {
+      width: 100%;
+      max-width: 465px;
+      background: #FFFFFF;
+      border: 1px solid #EED8DC;
+      border-radius: 26px;
+      padding: 36px 32px;
+      box-shadow: 0 20px 48px rgba(142, 22, 30, 0.08);
+    }
+
+
+    .auth-field-group {
+      margin-bottom: 15px;
+      text-align: left;
+    }
+
+    .auth-field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #5C1A21;
+      margin-bottom: 6px;
+    }
+
+    .auth-input-box {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      background: #FFFDFC;
+      border: 1.5px solid #E5CFD3;
+      border-radius: 14px;
+      padding: 0 14px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .auth-input-box:focus-within {
+      border-color: #8E161E;
+      box-shadow: 0 0 0 3px rgba(142, 22, 30, 0.09);
+      background: #FFFFFF;
+    }
+
+    .auth-input-icon {
+      color: #8C6D72;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .auth-input-control {
+      flex: 1;
+      width: 100%;
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      outline: none !important;
+      padding: 13px 10px !important;
+      margin: 0 !important;
+      font-size: 14px !important;
+      color: #2B1A1D !important;
+      font-family: inherit !important;
+    }
+
+    .auth-eye-btn {
+      background: none;
+      border: none;
+      color: #8C6D72;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+
+    .auth-eye-btn:hover {
+      color: #8E161E;
+    }
+
+    .pw-rules-box {
+      background: #FAF5F4;
+      border: 1px solid #EFE0DC;
+      border-radius: 14px;
+      padding: 11px 14px;
+      margin-bottom: 18px;
+    }
+
+    .pw-rules-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #5C1A21;
+      margin-bottom: 6px;
+    }
+
+    .pw-rules-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: #7A6266;
+    }
+
+    .pw-rule-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .pw-rule-chip::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #C9B2B6;
+      flex-shrink: 0;
+    }
+
+    .pw-rule-chip.valid {
+      color: #1F7A3E;
+      font-weight: 700;
+    }
+
+    .pw-rule-chip.valid::before {
+      display: none;
+    }
+
+    .auth-submit-btn {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 14px;
+      border: none;
+      background: #8E161E;
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .auth-submit-btn:hover {
+      background: #731017;
+      transform: translateY(-1px);
+    }
+
+    .auth-alert-box {
+      display: none;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    /* Glossa Custom Datepicker */
+    .glossa-dp-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .glossa-dp-trigger {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .glossa-dp-age-tag {
+      background: #FCE9EC;
+      color: #8E161E;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #E7B8C1;
+      white-space: nowrap;
+      margin-left: 8px;
+    }
+
+    .glossa-dp-popup {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: 100%;
+      background: #FFFFFF;
+      border: 1.5px solid #EED8DC;
+      border-radius: 20px;
+      box-shadow: 0 18px 40px rgba(142, 22, 30, 0.14);
+      padding: 16px;
+      z-index: 999;
+      display: none;
+      animation: dpFadeIn 0.2s ease-out;
+    }
+
+    @keyframes dpFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .glossa-dp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .glossa-dp-select-group {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .glossa-dp-select {
+      background: #FFFDFC;
+      border: 1.5px solid #E5CFD3;
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #5C1A21;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .glossa-dp-select:focus {
+      border-color: #8E161E;
+    }
+
+    .glossa-dp-nav-btn {
+      background: #FFFDFC;
+      border: 1.5px solid #E5CFD3;
+      border-radius: 10px;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #8E161E;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .glossa-dp-nav-btn:hover {
+      background: #8E161E;
+      color: #FFFFFF;
+      border-color: #8E161E;
+    }
+
+    .glossa-dp-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .glossa-dp-weekday {
+      font-size: 11px;
+      font-weight: 700;
+      color: #8C6D72;
+      padding: 4px 0;
+    }
+
+    .glossa-dp-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .glossa-dp-cell {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 500;
+      color: #2B1A1D;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .glossa-dp-cell:hover:not(.disabled):not(.empty) {
+      background: #FCE9EC;
+      color: #8E161E;
+      font-weight: 700;
+    }
+
+    .glossa-dp-cell.active {
+      background: #8E161E !important;
+      color: #FFFFFF !important;
+      font-weight: 700 !important;
+      box-shadow: 0 4px 10px rgba(142, 22, 30, 0.35);
+    }
+
+    .glossa-dp-cell.disabled {
+      color: #D3C3C6;
+      opacity: 0.35;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .glossa-dp-cell.empty {
+      cursor: default;
+    }
+
+    .glossa-dp-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #F0DFE2;
+      font-size: 12px;
+      color: #7A6266;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="navbar">
+    <a href="index.html" class="brand-logo">
+      <img src="assets/images/logo-glossa.png" alt="GLOSSA Logo" width="38" height="38"
+        onerror="this.style.display='none'" />
+      <span>GLOSSA</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="login.html">Sign In</a>
+      <a href="register.html" class="active">Create Account</a>
+    </nav>
+  </header>
+
+  <main class="auth-main-wrap">
+    <div class="auth-card-clean">
+      <div style="text-align:center; margin-bottom:22px;">
+        <div style="display:flex; justify-content:center; margin-bottom:16px;">
+          <a href="index.html" style="display:inline-block; text-decoration:none;">
+            <img src="assets/images/logo-glossa.png" alt="GLOSSA Logo" width="54" height="54"
+              style="display:block; object-fit:contain;" />
+          </a>
+        </div>
+        <h1 style="font-size:34px; margin:0 0 6px; color:#5C1A21;">Create Account</h1>
+        <p style="font-size:13.5px; color:#7A6266; margin:0; line-height:1.5;">
+          Buat akun baru untuk memulai analisis personal beauty Anda di GLOSSA.
+        </p>
+      </div>
+
+      <div id="registerErrorAlert" class="auth-alert-box"
+        style="background:#FEE2E2; border:1px solid #FCA5A5; color:#991B1B;"></div>
+
+      <form onsubmit="handleRegister(event)" novalidate>
+        <div class="auth-field-group">
+          <label for="regName" class="auth-field-label">Nama Lengkap</label>
+          <div class="auth-input-box">
+            <span class="auth-input-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </span>
+            <input type="text" id="regName" class="auth-input-control" placeholder="Masukkan nama lengkap" required />
+          </div>
+        </div>
+
+        <div class="auth-field-group">
+          <label for="regEmail" class="auth-field-label">Email Address</label>
+          <div class="auth-input-box">
+            <span class="auth-input-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+            </span>
+            <input type="email" id="regEmail" class="auth-input-control" placeholder="nama@email.com" required />
+          </div>
+        </div>
+
+        <div class="auth-field-group">
+          <label class="auth-field-label">Tanggal Lahir</label>
+          <div class="glossa-dp-wrapper" id="glossaDpWrapper">
+            <div class="auth-input-box glossa-dp-trigger" id="glossaDpTrigger" onclick="toggleGlossaDatePicker(event)"
+              tabindex="0">
+              <span class="auth-input-icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+              </span>
+              <input type="text" id="regDobDisplay" class="auth-input-control"
+                placeholder="Pilih tanggal lahir (15 – 50 tahun)" readonly style="cursor:pointer;" required />
+              <input type="hidden" id="regDob" name="birth_date" required />
+              <span id="regDobAgeBadge" class="glossa-dp-age-tag" style="display:none;"></span>
+            </div>
+
+            <!-- Custom Glossa Calendar Popup -->
+            <div class="glossa-dp-popup" id="glossaDpPopup" onclick="event.stopPropagation()">
+              <div class="glossa-dp-header">
+                <button type="button" class="glossa-dp-nav-btn" onclick="navMonth(-1)" aria-label="Bulan Sebelumnya">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6" />
+                  </svg>
+                </button>
+                <div class="glossa-dp-select-group">
+                  <select id="glossaDpMonthSelect" class="glossa-dp-select" onchange="onMonthOrYearChange()"
+                    style="flex:1.2;"></select>
+                  <select id="glossaDpYearSelect" class="glossa-dp-select" onchange="onMonthOrYearChange()"
+                    style="flex:1;"></select>
+                </div>
+                <button type="button" class="glossa-dp-nav-btn" onclick="navMonth(1)" aria-label="Bulan Berikutnya">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="glossa-dp-weekdays">
+                <span class="glossa-dp-weekday">Min</span>
+                <span class="glossa-dp-weekday">Sen</span>
+                <span class="glossa-dp-weekday">Sel</span>
+                <span class="glossa-dp-weekday">Rab</span>
+                <span class="glossa-dp-weekday">Kam</span>
+                <span class="glossa-dp-weekday">Jum</span>
+                <span class="glossa-dp-weekday">Sab</span>
+              </div>
+
+              <div class="glossa-dp-grid" id="glossaDpGrid"></div>
+
+              <div class="glossa-dp-footer">
+                <span id="glossaDpStatusText" style="font-size:11.5px; color:#7A6266;">Batas usia: 15 – 50 tahun</span>
+                <button type="button" onclick="closeGlossaDatePicker()"
+                  style="background:none; border:none; color:#8E161E; font-size:12px; font-weight:700; cursor:pointer;">Tutup</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-field-group" style="margin-bottom:10px;">
+          <label for="regPassword" class="auth-field-label">Kata Sandi</label>
+          <div class="auth-input-box">
+            <span class="auth-input-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </span>
+            <input type="password" id="regPassword" class="auth-input-control" placeholder="Contoh: Glossa2026"
+              oninput="updatePasswordChecklistUI(this.value)" required />
+            <button type="button" class="auth-eye-btn" onclick="togglePasswordVisibility('regPassword', this)"
+              aria-label="Tampilkan Kata Sandi">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="pw-rules-box" id="compactPasswordStatus">
+          <div class="pw-rules-title">Ketentuan Kata Sandi:</div>
+          <div class="pw-rules-list">
+            <span class="pw-rule-chip" id="ruleLen">Minimal 8 karakter</span>
+            <span class="pw-rule-chip" id="ruleCap">Mengandung huruf kapital</span>
+            <span class="pw-rule-chip" id="ruleNum">Mengandung angka</span>
+          </div>
+        </div>
+
+        <button type="submit" class="auth-submit-btn">
+          <span>Create Account</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </button>
+      </form>
+
+      <p style="text-align:center; font-size:13px; color:#7A6266; margin:20px 0 0;">
+        Sudah punya akun? <a href="login.html" style="color:#8E161E; font-weight:700; text-decoration:none;">Sign In</a>
+      </p>
+    </div>
+  </main>
+
+  <footer id="glossaGlobalFooter"></footer>
+
+  <script src="assets/js/catalog-data.js"></script>
+  <script src="assets/js/main.js?v=20261129_07"></script>
+  <script>
+    const DP_MONTHS = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+
+    const dpToday = new Date();
+    const dpCurrentYear = dpToday.getFullYear();
+    const MIN_ALLOWED_AGE = 15;
+    const MAX_ALLOWED_AGE = 50;
+
+    const dpMaxBirthYear = dpCurrentYear - MIN_ALLOWED_AGE; // Paling muda (15 thn)
+    const dpMinBirthYear = dpCurrentYear - MAX_ALLOWED_AGE; // Paling tua (50 thn)
+
+    let dpViewYear = dpCurrentYear - 21; // Default ~21 tahun
+    let dpViewMonth = dpToday.getMonth();
+    let dpSelectedDate = null;
+
+    function initGlossaDatePicker() {
+      const monthSel = document.getElementById('glossaDpMonthSelect');
+      const yearSel = document.getElementById('glossaDpYearSelect');
+      if (!monthSel || !yearSel) return;
+
+      monthSel.innerHTML = DP_MONTHS.map((m, idx) => `<option value="${idx}">${m}</option>`).join('');
+
+      let yearHtml = '';
+      for (let y = dpMaxBirthYear; y >= dpMinBirthYear; y--) {
+        yearHtml += `<option value="${y}">${y}</option>`;
+      }
+      yearSel.innerHTML = yearHtml;
+
+      monthSel.value = dpViewMonth;
+      yearSel.value = dpViewYear;
+
+      renderGlossaDpGrid();
+    }
+
+    function renderGlossaDpGrid() {
+      const grid = document.getElementById('glossaDpGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const firstDay = new Date(dpViewYear, dpViewMonth, 1).getDay();
+      const daysCount = new Date(dpViewYear, dpViewMonth + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) {
+        const emptyCell = document.createElement('div');
+        emptyCell.className = 'glossa-dp-cell empty';
+        grid.appendChild(emptyCell);
+      }
+
+      for (let d = 1; d <= daysCount; d++) {
+        const cell = document.createElement('div');
+        cell.className = 'glossa-dp-cell';
+        cell.textContent = d;
+
+        const isoDate = `${dpViewYear}-${String(dpViewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const age = calculateAgeFromDOB(isoDate);
+        const isValid = (age >= MIN_ALLOWED_AGE && age <= MAX_ALLOWED_AGE);
+
+        if (!isValid) {
+          cell.classList.add('disabled');
+        } else {
+          if (dpSelectedDate &&
+            dpSelectedDate.getFullYear() === dpViewYear &&
+            dpSelectedDate.getMonth() === dpViewMonth &&
+            dpSelectedDate.getDate() === d) {
+            cell.classList.add('active');
+          }
+
+          cell.addEventListener('click', (e) => {
+            e.stopPropagation();
+            onSelectGlossaDate(new Date(dpViewYear, dpViewMonth, d), isoDate, age);
+          });
+        }
+
+        grid.appendChild(cell);
+      }
+    }
+
+    function onSelectGlossaDate(dateObj, isoString, age) {
+      dpSelectedDate = dateObj;
+      const day = dateObj.getDate();
+      const month = DP_MONTHS[dateObj.getMonth()];
+      const year = dateObj.getFullYear();
+
+      const hiddenInput = document.getElementById('regDob');
+      const displayInput = document.getElementById('regDobDisplay');
+      const ageBadge = document.getElementById('regDobAgeBadge');
+      const statusText = document.getElementById('glossaDpStatusText');
+
+      if (hiddenInput) hiddenInput.value = isoString;
+      if (displayInput) displayInput.value = `${day} ${month} ${year}`;
+      if (ageBadge) {
+        ageBadge.textContent = `${age} Tahun ✨`;
+        ageBadge.style.display = 'inline-block';
+      }
+      if (statusText) {
+        statusText.textContent = `Terpilih: ${day} ${month} ${year} (${age} thn)`;
+      }
+
+      renderGlossaDpGrid();
+      closeGlossaDatePicker();
+    }
+
+    function toggleGlossaDatePicker(e) {
+      if (e) e.stopPropagation();
+      const popup = document.getElementById('glossaDpPopup');
+      if (!popup) return;
+      const isOpen = popup.style.display === 'block';
+      if (isOpen) {
+        closeGlossaDatePicker();
+      } else {
+        popup.style.display = 'block';
+      }
+    }
+
+    function closeGlossaDatePicker() {
+      const popup = document.getElementById('glossaDpPopup');
+      if (popup) popup.style.display = 'none';
+    }
+
+    function onMonthOrYearChange() {
+      dpViewMonth = parseInt(document.getElementById('glossaDpMonthSelect').value, 10);
+      dpViewYear = parseInt(document.getElementById('glossaDpYearSelect').value, 10);
+      renderGlossaDpGrid();
+    }
+
+    function navMonth(delta) {
+      let newMonth = dpViewMonth + delta;
+      let newYear = dpViewYear;
+
+      if (newMonth < 0) {
+        newMonth = 11;
+        newYear--;
+      } else if (newMonth > 11) {
+        newMonth = 0;
+        newYear++;
+      }
+
+      if (newYear < dpMinBirthYear || newYear > dpMaxBirthYear) {
+        return;
+      }
+
+      dpViewMonth = newMonth;
+      dpViewYear = newYear;
+
+      document.getElementById('glossaDpMonthSelect').value = dpViewMonth;
+      document.getElementById('glossaDpYearSelect').value = dpViewYear;
+
+      renderGlossaDpGrid();
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrapper = document.getElementById('glossaDpWrapper');
+      if (wrapper && !wrapper.contains(e.target)) {
+        closeGlossaDatePicker();
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', initGlossaDatePicker);
+  </script>
+</body>
+
+</html>

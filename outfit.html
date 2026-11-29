@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLOSSA — Outfit Recommendations</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="dashboard.html" class="brand-logo">
+      <img src="assets/images/logo-glossa.png" alt="GLOSSA Logo" onerror="this.style.display='none'" />
+      <span>GLOSSA</span>
+    </a>
+    <nav class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="scan.html">AI Scan</a>
+      <a href="beauty-profile.html">Beauty Profile</a>
+      <a href="tryon-filter.html">AR Filter</a>
+      <a href="saved.html">Saved</a>
+      <a href="profile.html">Profile</a>
+    </nav>
+    <div class="nav-icons">
+      <a href="saved.html" class="icon-btn" title="Saved">♥</a>
+      <a href="profile.html" class="icon-btn" title="Profile">👤</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <span class="badge-pill">Personal Color Outfit Styling</span>
+    <h1 style="font-size:36px; margin-top:6px;">Outfit Recommendations</h1>
+    <p style="font-size:13.5px; color:var(--text-muted); margin-top:4px;">
+      Pilihan warna pakaian yang membuat wajah Anda tampak lebih cerah sesuai undertone Anda—langsung terhubung ke produk Shopee & TikTok Shop.
+    </p>
+
+    <div class="filter-tabs" id="outfitCategoryTabs">
+      <button type="button" class="tab-btn active" onclick="filterOutfitTab('all', this)">All Outfits</button>
+      <button type="button" class="tab-btn" onclick="filterOutfitTab('blouse', this)">Blouse</button>
+      <button type="button" class="tab-btn" onclick="filterOutfitTab('hoodie', this)">Hoodie</button>
+      <button type="button" class="tab-btn" onclick="filterOutfitTab('tshirt', this)">T-Shirt</button>
+      <button type="button" class="tab-btn" onclick="filterOutfitTab('shirt', this)">Shirt</button>
+    </div>
+
+    <div class="grid-3" id="outfitCatalogGrid"></div>
+  </main>
+
+  <footer>
+    <strong>GLOSSA</strong>
+    <span>© 2026 GLOSSA. All rights reserved.</span>
+  </footer>
+
+  <script src="assets/js/catalog-data.js"></script>
+  <script src="assets/js/main.js?v=20261124_02"></script>
+  <script>
+    function filterOutfitTab(cat, btnEl) {
+      document.querySelectorAll('#outfitCategoryTabs .tab-btn').forEach((b) => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderOutfitCatalog(cat, 'outfitCatalogGrid');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderOutfitCatalog('all', 'outfitCatalogGrid');
+    });
+  </script>
+</body>
+</html>

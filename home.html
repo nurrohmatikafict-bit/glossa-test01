@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLOSSA — Home</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    body.home-fullscreen-body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-cream);
+    }
+    .home-hero-viewport {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at top right, #FADBD8 0%, #FDF8F6 48%, #F4D2CE 100%);
+    }
+    .home-fullscreen-main {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 24px;
+    }
+    .home-fullscreen-main img.splash-logo {
+      width: 112px;
+      height: 112px;
+      max-width: 112px;
+      max-height: 112px;
+      object-fit: contain;
+      margin-bottom: 14px;
+    }
+    .home-fullscreen-main h1 {
+      font-size: 62px;
+      letter-spacing: 4px;
+      margin: 8px 0;
+    }
+    .home-fullscreen-main p {
+      color: var(--text-muted);
+      font-style: italic;
+      font-size: 16px;
+      margin-bottom: 30px;
+    }
+    body.home-fullscreen-body .glossa-footer {
+      margin-top: 0;
+    }
+  </style>
+</head>
+<body class="home-fullscreen-body">
+  <div class="home-hero-viewport">
+    <header class="navbar">
+      <a href="dashboard.html" class="brand-logo">
+        <img src="assets/images/logo-glossa.png" alt="GLOSSA Logo" width="38" height="38" />
+        <span>GLOSSA</span>
+      </a>
+      <div class="nav-icons">
+        <span style="font-size:13px; font-weight:600; color:var(--burgundy);">Hi, <span class="js-user-name">User</span></span>
+        <a href="profile.html" class="icon-btn" title="Profile">👤</a>
+      </div>
+    </header>
+
+    <main class="home-fullscreen-main">
+      <img src="assets/images/logo-glossa.png" alt="GLOSSA" class="splash-logo" width="112" height="112" />
+      <span class="badge-pill">Welcome, <span class="js-user-name">Beauty Lover</span></span>
+      <h1>GLOSSA</h1>
+      <p>"Discover your natural beauty with precision AI"</p>
+      <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
+        <a href="dashboard.html" class="btn-primary">Start Your Journey →</a>
+        <a href="scan.html" class="btn-outline">📷 AI Face Scan</a>
+      </div>
+    </main>
+  </div>
+
+  <footer></footer>
+
+  <script src="assets/js/catalog-data.js"></script>
+  <script src="assets/js/main.js?v=20261124_02"></script>
+</body>
+</html>

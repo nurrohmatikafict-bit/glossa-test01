@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLOSSA — Saved Collection</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    .nav-profile-icon-link {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: #FCE9EC;
+      border: 1px solid #EBD0D6;
+      color: var(--burgundy, #8E161E);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .nav-profile-icon-link:hover {
+      background: var(--burgundy, #8E161E);
+      border-color: var(--burgundy, #8E161E);
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="navbar">
+    <a href="dashboard.html" class="brand-logo">
+      <img src="assets/images/logo-glossa.png" alt="GLOSSA Logo" onerror="this.style.display='none'" />
+      <span>GLOSSA</span>
+    </a>
+    <nav class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="scan.html">AI Face Scan</a>
+      <a href="beauty-profile.html">Beauty Profile</a>
+      <a href="tryon-filter.html">AR Filter</a>
+      <a href="saved.html" class="active">Saved</a>
+    </nav>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span style="font-size:12.5px; font-weight:700; color:var(--burgundy);">
+        Hi, <span class="js-user-name">BEAUTIES</span>
+      </span>
+      <a href="profile.html" class="nav-profile-icon-link" title="Profile" aria-label="Profile">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <span class="badge-pill">Your Personal Bookmark</span>
+    <h1 style="font-size:36px; margin-top:6px;">Saved Items</h1>
+    <p style="font-size:13.5px; color:var(--text-muted); margin-top:4px;">
+      Semua produk makeup, outfit, dan video tutorial yang Anda simpan lengkap dengan link pembelian langsung.
+    </p>
+
+    <div class="filter-tabs" id="savedFilterTabs">
+      <button type="button" class="tab-btn saved-tab-btn active" data-filter="all"
+        onclick="filterSavedTab('all', this)">All</button>
+      <button type="button" class="tab-btn saved-tab-btn" data-filter="makeup"
+        onclick="filterSavedTab('makeup', this)">Makeup Products</button>
+      <button type="button" class="tab-btn saved-tab-btn" data-filter="outfit"
+        onclick="filterSavedTab('outfit', this)">Outfits</button>
+      <button type="button" class="tab-btn saved-tab-btn" data-filter="video"
+        onclick="filterSavedTab('video', this)">Video Tutorials</button>
+    </div>
+
+    <div class="grid-4" id="savedItemsContainer"></div>
+  </main>
+
+  <footer>
+    <strong>GLOSSA</strong>
+    <span>© 2026 GLOSSA. All rights reserved.</span>
+  </footer>
+
+  <script src="assets/js/catalog-data.js"></script>
+  <script src="assets/js/main.js?v=20261129_07"></script>
+  <script>
+    function filterSavedTab(type, btnEl) {
+      document.querySelectorAll('#savedFilterTabs .tab-btn').forEach((b) => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderSavedItems(type);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSavedItems('all');
+    });
+  </script>
+</body>
+
+</html>

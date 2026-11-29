@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLOSSA — Beauty Profile</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    .nav-profile-icon-link {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: #FCE9EC;
+      border: 1px solid #EBD0D6;
+      color: var(--burgundy, #8E161E);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .nav-profile-icon-link:hover {
+      background: var(--burgundy, #8E161E);
+      border-color: var(--burgundy, #8E161E);
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="navbar">
+    <a href="dashboard.html" class="brand-logo">
+      <img src="assets/images/logo-glossa.png" alt="GLOSSA Logo" width="38" height="38"
+        onerror="this.style.display='none'" />
+      <span>GLOSSA</span>
+    </a>
+    <nav class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="scan.html">AI Face Scan</a>
+      <a href="beauty-profile.html" class="active">Beauty Profile</a>
+      <a href="tryon-filter.html">AR Filter</a>
+      <a href="saved.html">Saved</a>
+    </nav>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span style="font-size:12.5px; font-weight:700; color:var(--burgundy);">
+        Hi, <span class="js-user-name">BEAUTIES</span>
+      </span>
+      <a href="profile.html" class="nav-profile-icon-link" title="Profile" aria-label="Profile">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="noScanEmptyState" class="panel-box" style="display:none; text-align:center; padding:54px 24px;">
+      <span class="badge-pill">Belum Ada Hasil Analisis</span>
+      <h1 style="font-size:36px; margin:12px 0 8px;">Anda Belum Melakukan AI Face Scan</h1>
+      <p style="font-size:14px; color:var(--text-muted); max-width:520px; margin:0 auto 22px;">
+        Lakukan pemindaian wajah terlebih dahulu agar foto wajah, Skin Undertone, Face Shape, dan rekomendasi personal
+        Anda muncul di halaman ini.
+      </p>
+      <a href="scan.html" class="btn-primary">📷 Mulai AI Scan Sekarang →</a>
+    </section>
+
+    <div id="beautyProfileResultWrapper" style="display:none;">
+      <section class="panel-box"
+        style="display:grid; grid-template-columns:220px 1fr; gap:28px; align-items:center; margin-bottom:36px; background:linear-gradient(135deg, #FFFDFC 0%, #FCE9EC 100%);">
+        <div style="text-align:center;">
+          <img id="scannedUserFacePhoto" src="" alt="Foto Wajah Hasil Scan"
+            style="width:200px; height:220px; object-fit:cover; border-radius:22px; border:3px solid #fff; box-shadow:0 10px 26px rgba(142,22,30,0.16);" />
+          <div style="font-size:11px; font-weight:700; color:var(--burgundy); margin-top:8px;">📸 Foto Wajah Saat Scan
+          </div>
+        </div>
+        <div>
+          <span class="badge-pill">Your Personal AI Beauty Result</span>
+          <h1 id="bpMainHeadline" style="font-size:38px; margin:10px 0 8px;"></h1>
+          <p id="bpSubHeadline" style="font-size:14px; color:var(--text-muted); margin-bottom:18px;"></p>
+          <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:18px;">
+            <span class="badge-pill" id="bpBadgeUndertone"></span>
+            <span class="badge-pill" id="bpBadgeFaceShape"></span>
+            <span class="badge-pill" id="bpBadgeSkinDepth"></span>
+          </div>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <a href="tryon-filter.html" class="btn-primary btn-sm">✨ Coba Shade Foundation di AR</a>
+            <a href="scan.html" class="btn-outline btn-sm">📷 Scan Ulang</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-box" style="margin-bottom:36px;" id="bpCoreColorsBox"></section>
+
+      <section class="panel-box" style="margin-bottom:40px;">
+        <div style="margin-bottom:18px;">
+          <span class="badge-pill">Face Definition Guide</span>
+          <h2 style="font-size:30px; margin-top:6px;">Panduan Contour, Blush & Highlight Sesuai Bentuk Wajah</h2>
+        </div>
+        <div style="display:grid; grid-template-columns:300px 1fr; gap:26px; align-items:start;">
+          <div id="userFaceShapePortraitBox"
+            style="background:var(--bg-cream); border:1px solid var(--border-soft); border-radius:20px; padding:22px 16px; text-align:center;">
+          </div>
+          <div id="userFaceShapeDefinitionCards"></div>
+        </div>
+      </section>
+
+      <section id="bpMakeupSection" style="margin-bottom:40px;">
+        <div style="margin-bottom:14px;">
+          <span class="badge-pill">Shopee Affiliate • Sesuai Undertone Anda</span>
+          <h2 id="bpMakeupHeading" style="font-size:28px; margin-top:6px;">Rekomendasi Shade Makeup</h2>
+        </div>
+        <div class="filter-tabs" id="bpMakeupCategoryTabs" style="margin-bottom:20px;"></div>
+        <div class="grid-3" style="gap:22px;" id="bpMakeupGrid"></div>
+        <div id="bpMakeupSeeMoreWrap" style="display:none; text-align:center; margin-top:22px;">
+          <button type="button" id="bpMakeupSeeMoreBtn" class="btn-outline"
+            style="min-width:210px; font-weight:700;" onclick="toggleBeautyProfileMakeupSeeMore()">See More</button>
+        </div>
+      </section>
+
+      <section style="margin-bottom:40px;">
+        <div style="margin-bottom:16px;">
+          <span class="badge-pill">Color Harmony Wardrobe</span>
+          <h2 id="bpOutfitHeading" style="font-size:28px; margin-top:6px;">Matching Outfit Color Harmony</h2>
+        </div>
+        <div class="grid-3" style="gap:22px;" id="bpOutfitGrid"></div>
+      </section>
+
+      <section style="margin-bottom:20px;">
+        <h2 id="undertoneTutorialHeading" style="font-size:26px; margin-bottom:14px;">Tutorial Makeup — Undertone</h2>
+        <div class="grid-3" style="gap:22px; margin-bottom:32px;" id="undertoneTutorialGrid"></div>
+
+        <h2 id="faceShapeTutorialHeading" style="font-size:26px; margin-bottom:14px;">Tutorial Makeup — Face Shape</h2>
+        <div class="grid-3" style="gap:22px;" id="faceShapeTutorialGrid"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="glossaGlobalFooter"></footer>
+
+  <script src="assets/js/catalog-data.js"></script>
+  <script src="assets/js/main.js?v=20261129_07"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const result = getActiveBeautyResult();
+      const emptyEl = document.getElementById('noScanEmptyState');
+      const contentEl = document.getElementById('beautyProfileResultWrapper');
+
+      if (!result.isScanned) {
+        emptyEl.style.display = 'block';
+        contentEl.style.display = 'none';
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+      contentEl.style.display = 'block';
+
+      const photoEl = document.getElementById('scannedUserFacePhoto');
+      photoEl.src =
+        result.userPhoto ||
+        'https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=600&q=85';
+
+      document.getElementById('bpMainHeadline').textContent = `${result.undertone} Undertone • ${result.faceShape} Face`;
+      document.getElementById('bpSubHeadline').textContent =
+        `Analisis AI menunjukkan kulit Anda memiliki rona dasar ${result.undertone} (${result.skinDepth}) dengan struktur wajah ${result.faceShape}.`;
+      document.getElementById('bpBadgeUndertone').textContent = `🎨 Undertone: ${result.undertone}`;
+      document.getElementById('bpBadgeFaceShape').textContent = `💎 Face Shape: ${result.faceShape}`;
+      document.getElementById('bpBadgeSkinDepth').textContent = `✨ Skin Depth: ${result.skinDepth}`;
+      document.getElementById('bpMakeupHeading').textContent = `Rekomendasi Shade Makeup (${result.undertone} Undertone)`;
+      document.getElementById('bpOutfitHeading').textContent = `Matching Outfit Color Harmony (${result.undertone} Undertone)`;
+
+      // 1. Palet warna utama undertone
+      renderUndertoneCoreColors('bpCoreColorsBox');
+
+      // 2. Panduan Contour, Blush & Highlight sesuai bentuk wajah
+      const guide = (GLOSSA_DATA.faceShapePlacementTips && GLOSSA_DATA.faceShapePlacementTips[result.faceShape]) || GLOSSA_DATA.faceShapePlacementTips.Oval;
+      const shapeInfo = FACE_SHAPE_INFO[result.faceShape] || FACE_SHAPE_INFO.Oval;
+
+      document.getElementById('userFaceShapePortraitBox').innerHTML = `
+        ${getFigmaFaceIllustrationHTML(result.faceShape, 'all', 170)}
+        <h3 style="font-size:22px; margin:12px 0 4px;">${guide.title}</h3>
+        <p style="font-size:12px; color:var(--text-muted); margin:0;">${shapeInfo.tagline}</p>
+      `;
+
+      document.getElementById('userFaceShapeDefinitionCards').innerHTML = `
+        <p style="font-size:13.5px; color:var(--text-muted); margin:0 0 14px; line-height:1.55;">${guide.summary}</p>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div style="background:#FAF5F4; border:1px solid #EFE0DC; border-radius:14px; padding:14px 16px;">
+            <div style="font-size:11.5px; font-weight:800; color:#8B5A3C; text-transform:uppercase; margin-bottom:4px;">Contour Placement</div>
+            <p style="font-size:13px; color:var(--text-dark); line-height:1.5; margin:0;">${guide.contour}</p>
+          </div>
+          <div style="background:#FDF4F6; border:1px solid #F2D6DD; border-radius:14px; padding:14px 16px;">
+            <div style="font-size:11.5px; font-weight:800; color:var(--burgundy); text-transform:uppercase; margin-bottom:4px;">Blush Placement</div>
+            <p style="font-size:13px; color:var(--text-dark); line-height:1.5; margin:0;">${guide.blush}</p>
+          </div>
+          <div style="background:#F8F9FA; border:1px solid #E5E7EB; border-radius:14px; padding:14px 16px;">
+            <div style="font-size:11.5px; font-weight:800; color:#4B5563; text-transform:uppercase; margin-bottom:4px;">Highlighter Placement</div>
+            <p style="font-size:13px; color:var(--text-dark); line-height:1.5; margin:0;">${guide.highlighter}</p>
+          </div>
+        </div>
+      `;
+
+      // 3. Rekomendasi Makeup & Outfit sesuai undertone
+      renderBeautyProfileMakeup();
+      renderOutfitCatalog('all', 'bpOutfitGrid', 3);
+
+      // 4. Tutorial Makeup — Undertone & Face Shape
+      document.getElementById('undertoneTutorialHeading').textContent = `Tutorial Makeup — ${result.undertone} Undertone`;
+      document.getElementById('faceShapeTutorialHeading').textContent = `Tutorial Makeup — ${result.faceShape} Face Shape`;
+      renderBeautyProfileTutorials();
+    });
+  </script>
+</body>
+
+</html>

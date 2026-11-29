@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLOSSA — Makeup Recommendations</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="dashboard.html" class="brand-logo">
+      <img src="assets/images/logo-glossa.png" alt="GLOSSA Logo" width="38" height="38" />
+      <span>GLOSSA</span>
+    </a>
+    <nav class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="scan.html">AI Scan</a>
+      <a href="beauty-profile.html">Beauty Profile</a>
+      <a href="tryon-filter.html">AR Filter</a>
+      <a href="saved.html">Saved</a>
+      <a href="profile.html">Profile</a>
+    </nav>
+    <div class="nav-icons">
+      <a href="saved.html" class="icon-btn" title="Saved">♥</a>
+      <a href="profile.html" class="icon-btn" title="Profile">👤</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; margin-bottom:14px;">
+      <div>
+        <span class="badge-pill">10 Makeup Categories × 5 Brands • Direct Shopee & TikTok Shop</span>
+        <h1 style="font-size:40px; margin:8px 0 4px;">Recommended Makeup Shades</h1>
+        <p style="font-size:14px; color:var(--text-muted);">
+          Setiap kategori memiliki <b>5 brand berbeda</b> dengan saran kode <i>shade</i> yang otomatis menyesuaikan hasil analisis <b>Cool / Neutral / Warm Undertone</b> Anda.
+        </p>
+      </div>
+
+      <!-- Switcher Hasil Analisis (Cool / Neutral / Warm) -->
+      <div style="background:var(--card-white); border:1px solid var(--border-soft); padding:10px 14px; border-radius:16px;">
+        <div style="font-size:11px; font-weight:700; color:var(--text-muted); margin-bottom:6px;">
+          Tampilkan Shade Untuk Analisis:
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="tab-btn ut-switch-btn" data-ut="Cool" onclick="switchMakeupUndertone('Cool')">Cool</button>
+          <button type="button" class="tab-btn ut-switch-btn" data-ut="Neutral" onclick="switchMakeupUndertone('Neutral')">Neutral</button>
+          <button type="button" class="tab-btn ut-switch-btn" data-ut="Warm" onclick="switchMakeupUndertone('Warm')">Warm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10 Kategori Makeup -->
+    <div class="filter-tabs" id="makeupCategoryTabs">
+      <button type="button" class="tab-btn active" data-cat="all" onclick="filterMakeup('all', this)">Semua (50)</button>
+      <button type="button" class="tab-btn" data-cat="foundation" onclick="filterMakeup('foundation', this)">Foundation (5 Brand)</button>
+      <button type="button" class="tab-btn" data-cat="cushion" onclick="filterMakeup('cushion', this)">Cushion (5 Brand)</button>
+      <button type="button" class="tab-btn" data-cat="twowaycake" onclick="filterMakeup('twowaycake', this)">Two Way Cake (5 Brand)</button>
+      <button type="button" class="tab-btn" data-cat="loosepowder" onclick="filterMakeup('loosepowder', this)">Loose Powder (5 Brand)</button>
+      <button type="button" class="tab-btn" data-cat="blush" onclick="filterMakeup('blush', this)">Blush On (5 Brand)</button>
+      <button type="button" class="tab-btn" data-cat="lipstick" onclick="filterMakeup('lipstick', this)">Lipstick (5 Brand)</button>
+      <button type="button" class="tab-btn" data-cat="lipmatte" onclick="filterMakeup('lipmatte', this)">Lip Matte (5 Brand)</button>
+      <button type="button" class="tab-btn" data-cat="liptint" onclick="filterMakeup('liptint', this)">Lip Tint (5 Brand)</button>
+      <button type="button" class="tab-btn" data-cat="eyebrow" onclick="filterMakeup('eyebrow', this)">Eyebrow (5 Brand)</button>
+      <button type="button" class="tab-btn" data-cat="eyeshadow" onclick="filterMakeup('eyeshadow', this)">Eyeshadow (5 Brand)</button>
+    </div>
+
+    <div class="grid-4" id="makeupCatalogGrid"></div>
+  </main>
+
+  <footer>
+    <strong>GLOSSA</strong>
+    <span>© 2026 GLOSSA. All rights reserved.</span>
+  </footer>
+
+  <script src="assets/js/catalog-data.js"></script>
+  <script src="assets/js/main.js?v=20261129_07"></script>
+  <script>
+    let currentCategoryFilter = 'all';
+    let currentUndertoneView = getActiveBeautyResult().undertone;
+
+    function updateUndertoneButtons() {
+      const res = getActiveBeautyResult();
+      const userUt = res.isScanned ? res.undertone : null;
+      document.querySelectorAll('.ut-switch-btn').forEach((btn) => {
+        const ut = btn.dataset.ut;
+        btn.classList.toggle('active', ut === currentUndertoneView);
+        btn.textContent = (userUt && ut === userUt) ? `★ ${ut} (Hasil Anda)` : ut;
+      });
+    }
+
+    function switchMakeupUndertone(ut) {
+      currentUndertoneView = ut;
+      updateUndertoneButtons();
+      renderMakeupCatalog(currentCategoryFilter, 'makeupCatalogGrid', currentUndertoneView);
+    }
+
+    function filterMakeup(cat, btn) {
+      currentCategoryFilter = cat;
+      document.querySelectorAll('#makeupCategoryTabs .tab-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderMakeupCatalog(currentCategoryFilter, 'makeupCatalogGrid', currentUndertoneView);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateUndertoneButtons();
+      renderMakeupCatalog('all', 'makeupCatalogGrid', currentUndertoneView);
+    });
+  </script>
+</body>
+</html>

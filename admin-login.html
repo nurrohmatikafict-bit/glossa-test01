@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLOSSA — Admin Login</title>
+  <meta name="auth-public" content="true" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #F4F5F7;
+      color: #1F2937;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 20px;
+    }
+
+    .admin-login-card {
+      width: 100%;
+      max-width: 400px;
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 16px;
+      padding: 36px 30px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .brand-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .brand-header img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      margin-bottom: 12px;
+    }
+
+    .brand-header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+      margin: 0 0 6px;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-header p {
+      font-size: 13px;
+      color: #6B7280;
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      border: 1.5px solid #D1D5DB;
+      border-radius: 10px;
+      background: #FFFFFF;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-wrapper:focus-within {
+      border-color: #7C1A22;
+      box-shadow: 0 0 0 3px rgba(124, 26, 34, 0.12);
+    }
+
+    .input-control {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      padding: 11px 14px;
+      font-size: 14px;
+      color: #111827;
+      font-family: inherit;
+    }
+
+    .btn-eye {
+      background: none;
+      border: none;
+      padding: 0 12px;
+      color: #9CA3AF;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+
+    .btn-eye:hover {
+      color: #4B5563;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 12px 18px;
+      background: #7C1A22;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-submit:hover {
+      background: #641219;
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .alert-error {
+      display: none;
+      background: #FEF2F2;
+      border: 1px solid #FCA5A5;
+      color: #991B1B;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      margin-bottom: 16px;
+    }
+
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
+      font-size: 12.5px;
+      color: #6B7280;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      color: #111827;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="admin-login-card">
+    <div class="brand-header">
+      <img src="assets/images/logo-glossa.png" alt="GLOSSA Logo" />
+      <h1>Admin Portal</h1>
+      <p>Kelola katalog produk & link affiliate GLOSSA</p>
+    </div>
+
+    <div id="loginAlertError" class="alert-error"></div>
+
+    <form onsubmit="handleAdminLogin(event)" novalidate>
+      <div class="form-group">
+        <label for="adminUsername" class="form-label">Username</label>
+        <div class="input-wrapper">
+          <input type="text" id="adminUsername" class="input-control" placeholder="admin" required autofocus autocomplete="username" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="adminPassword" class="form-label">Kata Sandi</label>
+        <div class="input-wrapper">
+          <input type="password" id="adminPassword" class="input-control" placeholder="Masukkan kata sandi" required autocomplete="current-password" />
+          <button type="button" class="btn-eye" onclick="togglePasswordVisibility('adminPassword', this)" aria-label="Toggle password">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" id="btnAdminSubmit" class="btn-submit">
+        <span>Masuk ke Panel Admin</span>
+      </button>
+    </form>
+
+    <a href="index.html" class="back-link">← Kembali ke Website GLOSSA</a>
+  </div>
+
+  <script>
+    function togglePasswordVisibility(id, btn) {
+      const input = document.getElementById(id);
+      if (!input) return;
+      const isPwd = input.type === 'password';
+      input.type = isPwd ? 'text' : 'password';
+      btn.style.color = isPwd ? '#7C1A22' : '#9CA3AF';
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const errorBox = document.getElementById('loginAlertError');
+      errorBox.style.display = 'none';
+
+      const username = (document.getElementById('adminUsername') || document.getElementById('adminEmail')).value.trim();
+      const password = document.getElementById('adminPassword').value;
+
+      if (!username || !password) {
+        errorBox.textContent = 'Username dan kata sandi wajib diisi.';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      const btn = document.getElementById('btnAdminSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Memverifikasi...';
+
+      try {
+        const res = await fetch('api/admin.php?action=login', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, email: username, password })
+        });
+        const result = await res.json();
+
+        if (result.success) {
+          localStorage.setItem('glossa_admin_user', JSON.stringify(result.user));
+          window.location.href = 'admin.html';
+        } else {
+          errorBox.textContent = result.error || 'Autentikasi admin gagal.';
+          errorBox.style.display = 'block';
+        }
+      } catch (err) {
+        console.error(err);
+        errorBox.textContent = 'Gagal menghubungi server. Pastikan koneksi berjalan.';
+        errorBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk ke Panel Admin';
+      }
+    }
+  </script>
+</body>
+
+</html>

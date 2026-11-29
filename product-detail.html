@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLOSSA — Detail</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="dashboard.html" class="brand-logo">
+      <img src="assets/images/logo-glossa.png" alt="GLOSSA Logo" width="38" height="38" onerror="this.style.display='none'" />
+      <span>GLOSSA</span>
+    </a>
+    <nav class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="scan.html">AI Scan</a>
+      <a href="beauty-profile.html">Beauty Profile</a>
+      <a href="tryon-filter.html">AR Filter</a>
+      <a href="saved.html">Saved</a>
+      <a href="profile.html">Profile</a>
+    </nav>
+    <div class="nav-icons">
+      <a href="saved.html" class="icon-btn" title="Saved">♥</a>
+      <a href="profile.html" class="icon-btn" title="Profile">👤</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div style="margin-bottom:18px;">
+      <button type="button" onclick="history.back()" class="btn-outline btn-sm">← Kembali</button>
+    </div>
+
+    <div class="panel-box" id="productDetailContainer"></div>
+  </main>
+
+  <footer>
+    <strong>GLOSSA</strong>
+    <span>© 2026 GLOSSA. All rights reserved.</span>
+  </footer>
+
+  <script src="assets/js/catalog-data.js"></script>
+  <script src="assets/js/main.js?v=20261125_01"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id') || 'lps-1';
+      const utParam = params.get('ut') || getActiveBeautyResult().undertone;
+      const container = document.getElementById('productDetailContainer');
+
+      if (typeof GLOSSA_DATA === 'undefined') return;
+
+      const makeupItem = GLOSSA_DATA.makeupProducts.find((p) => p.id === id);
+      const outfitItem = GLOSSA_DATA.outfitItems.find((o) => o.id === id);
+
+      if (makeupItem) {
+        const v = resolveMakeupVariant(makeupItem, utParam);
+        const displayImg = (v && v.image && v.image.trim()) ? v.image.trim() : makeupItem.image;
+        const saved = isItemSaved(makeupItem.id);
+        container.innerHTML = `
+          <div class="grid-2" style="align-items:center; gap:36px;">
+            <div>
+              <img src="${displayImg}" alt="${makeupItem.name}" style="width:100%; max-height:390px; object-fit:cover; border-radius:18px; border:1px solid var(--border-soft);" />
+            </div>
+            <div>
+              <span class="badge-pill">${makeupItem.brand} • ${makeupItem.category.toUpperCase()}</span>
+              <h1 style="font-size:38px; margin:10px 0 6px;">${makeupItem.name}</h1>
+              <div style="font-size:22px; font-weight:800; color:var(--burgundy); margin-bottom:14px;">${makeupItem.price}</div>
+
+              <div class="shade-code-badge" style="font-size:13px; padding:6px 14px; margin-bottom:16px;">
+                <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:${v.swatchHex}; margin-right:6px; vertical-align:middle; border:1px solid rgba(0,0,0,0.2);"></span>
+                Rekomendasi ${v.undertone} Undertone: ${v.shade}
+              </div>
+
+              <div style="background:var(--bg-cream); border:1px solid var(--border-soft); border-radius:14px; padding:14px; margin-bottom:18px;">
+                <div style="font-size:12px; font-weight:700; color:var(--burgundy); margin-bottom:8px;">Perbandingan Rekomendasi Shade untuk 3 Analisis Undertone:</div>
+                <div style="font-size:12.5px; margin-bottom:4px;">• <b>Cool Undertone:</b> ${makeupItem.variants.Cool.shade}</div>
+                <div style="font-size:12.5px; margin-bottom:4px;">• <b>Neutral Undertone:</b> ${makeupItem.variants.Neutral.shade}</div>
+                <div style="font-size:12.5px;">• <b>Warm Undertone:</b> ${makeupItem.variants.Warm.shade}</div>
+              </div>
+
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+                <a href="${v.shopeeUrl}" target="_blank" rel="noopener noreferrer" class="btn-shopee" data-affiliate-id="${v.id || ''}" data-product-id="${makeupItem.id || ''}" data-undertone="${v.undertone || ''}" style="padding:12px 24px; font-size:13px;">🛍️ Beli di Shopee</a>
+                <a href="${v.tiktokUrl}" target="_blank" rel="noopener" class="btn-tiktok" style="padding:12px 24px; font-size:13px;">🎵 Beli di TikTok Shop</a>
+                <button type="button" class="btn-outline" data-save-id="${makeupItem.id}" onclick="toggleSaveItem('${makeupItem.id}', 'makeup')">
+                  ${saved ? '♥ Tersimpan di Saved' : '♡ Simpan Produk'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (outfitItem) {
+        const saved = isItemSaved(outfitItem.id);
+        container.innerHTML = `
+          <div class="grid-2" style="align-items:center; gap:36px;">
+            <div>
+              <img src="${outfitItem.image}" alt="${outfitItem.title}" style="width:100%; max-height:390px; object-fit:cover; border-radius:18px; border:1px solid var(--border-soft);" />
+            </div>
+            <div>
+              <span class="badge-pill">Personal Color Outfit Inspiration</span>
+              <h1 style="font-size:38px; margin:10px 0 6px;">${outfitItem.title}</h1>
+              <p style="font-size:14px; color:var(--text-muted); margin-bottom:16px;">${outfitItem.subtitle}</p>
+
+              <div style="background:var(--bg-cream); border:1px solid var(--border-soft); border-radius:14px; padding:14px; margin-bottom:20px;">
+                <div style="font-size:12px; font-weight:700; color:var(--burgundy); margin-bottom:8px;">Palet Warna Pakaian yang Direkomendasikan:</div>
+                <div style="display:flex; gap:12px; align-items:center;">
+                  ${outfitItem.colors
+                    .map(
+                      (hex) => `
+                    <span style="display:inline-flex; align-items:center; gap:6px; background:#fff; padding:6px 12px; border-radius:99px; border:1px solid var(--border-soft); font-size:12px; font-weight:700;">
+                      <i style="width:16px; height:16px; border-radius:50%; background:${hex}; display:inline-block; border:1px solid rgba(0,0,0,0.15);"></i>
+                      ${hex}
+                    </span>
+                  `
+                    )
+                    .join('')}
+                </div>
+              </div>
+
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <a href="outfit.html" class="btn-primary">👗 Lihat Koleksi Outfit Lainnya</a>
+                <button type="button" class="btn-outline" data-save-id="${outfitItem.id}" onclick="toggleSaveItem('${outfitItem.id}', 'outfit')">
+                  ${saved ? '♥ Tersimpan di Saved' : '♡ Simpan Outfit'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    });
+  </script>
+</body>
+</html>

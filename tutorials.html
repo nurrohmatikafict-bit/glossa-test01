@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLOSSA — Video Tutorials</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="dashboard.html" class="brand-logo">
+      <img src="assets/images/logo-glossa.png" alt="GLOSSA Logo" width="38" height="38" />
+      <span>GLOSSA</span>
+    </a>
+    <nav class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="scan.html">AI Scan</a>
+      <a href="beauty-profile.html">Beauty Profile</a>
+      <a href="tryon-filter.html">AR Filter</a>
+      <a href="saved.html">Saved</a>
+      <a href="profile.html">Profile</a>
+    </nav>
+    <div class="nav-icons">
+      <a href="saved.html" class="icon-btn" title="Saved">♥</a>
+      <a href="profile.html" class="icon-btn" title="Profile">👤</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <span class="badge-pill">Step-by-Step Styling Videos • YouTube & TikTok</span>
+    <h1 style="font-size:40px; margin:8px 0 6px;">Curated Beauty Tutorials</h1>
+    <p style="font-size:14px; color:var(--text-muted); margin-bottom:14px;">
+      Kumpulan video tutorial pilihan untuk <b>Cool, Neutral, & Warm Undertone</b> serta teknik contour & blush untuk <b>6 Face Shape</b>. Klik ikon hati (♥) untuk menyimpannya ke halaman <b>Saved</b>.
+    </p>
+
+    <div class="filter-tabs" id="tutorialFilterTabs">
+      <button type="button" class="tab-btn active" onclick="filterTutorials('all', this)">Semua Video (12)</button>
+      <button type="button" class="tab-btn" onclick="filterTutorials('undertone', this)">Undertone & Shade Matching</button>
+      <button type="button" class="tab-btn" onclick="filterTutorials('faceshape', this)">6 Face Shape Placement</button>
+      <button type="button" class="tab-btn" onclick="filterTutorials('tiktok', this)">🎵 TikTok Tutorials</button>
+      <button type="button" class="tab-btn" onclick="filterTutorials('youtube', this)">▶ YouTube Tutorials</button>
+    </div>
+
+    <div class="grid-4" id="tutorialsCatalogGrid"></div>
+  </main>
+
+  <footer>
+    <strong>GLOSSA</strong>
+    <span>© 2026 GLOSSA. All rights reserved.</span>
+  </footer>
+
+  <script src="assets/js/catalog-data.js"></script>
+  <script src="assets/js/main.js?v=20261124_02"></script>
+  <script>
+    function filterTutorials(filterBy, btn) {
+      document.querySelectorAll('#tutorialFilterTabs .tab-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTutorialsCatalog('tutorialsCatalogGrid', filterBy);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderTutorialsCatalog('tutorialsCatalogGrid', 'all');
+    });
+  </script>
+</body>
+</html>

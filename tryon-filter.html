@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLOSSA — AR Filter Natural Sheer</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+  <style>
+    .nav-profile-icon-link {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: #FCE9EC;
+      border: 1px solid #EBD0D6;
+      color: var(--burgundy, #8E161E);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .nav-profile-icon-link:hover {
+      background: var(--burgundy, #8E161E);
+      border-color: var(--burgundy, #8E161E);
+      color: #FFFFFF;
+    }
+
+    .ar-camera-box {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 520px;
+      margin: 0 auto;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #170E10;
+      border: 2px solid #EAD7D2;
+      box-shadow: 0 16px 36px rgba(74, 24, 29, 0.14);
+    }
+
+    .ar-camera-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: block;
+    }
+
+    /* Canvas AR Real-Time: Lapisan makeup tipis & menyatu transparan */
+    .ar-skin-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      mix-blend-mode: color;
+      transition: opacity 0.18s ease;
+    }
+
+    .ar-skin-glow-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      mix-blend-mode: soft-light;
+      transition: opacity 0.18s ease;
+    }
+
+    .ar-makeup-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      mix-blend-mode: soft-light;
+      transition: opacity 0.18s ease;
+    }
+
+    /* Overlay Badge & Bar pada Kamera */
+    .ar-top-overlay {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .ar-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(24, 13, 16, 0.82);
+      backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .ar-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2ECC71;
+      box-shadow: 0 0 8px #2ECC71;
+      animation: pulseDot 1.8s infinite;
+    }
+
+    @keyframes pulseDot {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.45;
+        transform: scale(0.85);
+      }
+    }
+
+    .ar-tone-badge {
+      background: rgba(142, 22, 30, 0.88);
+      backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .ar-bottom-overlay {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      z-index: 5;
+    }
+
+    .ar-shade-pill {
+      background: rgba(25, 13, 15, 0.86);
+      backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 250px;
+    }
+
+    .ar-compare-btn {
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--burgundy, #8E161E);
+      border: 1px solid rgba(142, 22, 30, 0.25);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .ar-compare-btn:active,
+    .ar-compare-btn.holding {
+      background: var(--burgundy, #8E161E);
+      color: #FFFFFF;
+      transform: scale(0.96);
+    }
+
+    .ar-raw-indicator {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(18, 9, 11, 0.88);
+      backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      padding: 10px 20px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      pointer-events: none;
+      z-index: 10;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Panel Pilihan & Swatches */
+    .swatch-circle-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-cream);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .swatch-circle-btn:hover {
+      border-color: var(--burgundy-light, #B8323B);
+      transform: translateY(-2px);
+    }
+
+    .swatch-circle-btn.active {
+      border-color: var(--burgundy);
+      background: #FBECEA;
+      box-shadow: 0 6px 16px rgba(142, 22, 30, 0.12);
+    }
+
+    .swatch-rec-badge {
+      position: absolute;
+      top: -7px;
+      right: 6px;
+      background: linear-gradient(135deg, #8E161E 0%, #B8323B 100%);
+      color: #FFFFFF;
+      font-size: 8.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+      box-shadow: 0 2px 6px rgba(142, 22, 30, 0.3);
+    }
+
+    @media (max-width: 860px) {
+      .ar-layout-grid {
+        grid-template-columns: 1fr !important;
+        gap: 24px !important;
+      }
+
+      .ar-camera-box {
+        height: 440px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="navbar">
+    <a href="dashboard.html" class="brand-logo">
+      <img src="assets/images/logo-glossa.png" alt="GLOSSA Logo" width="38" height="38" />
+      <span>GLOSSA</span>
+    </a>
+    <nav class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="scan.html">AI Scan</a>
+      <a href="beauty-profile.html">Beauty Profile</a>
+      <a href="tryon-filter.html" class="active">AR Filter</a>
+      <a href="saved.html">Saved</a>
+    </nav>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span style="font-size:12.5px; font-weight:700; color:var(--burgundy);">
+        Hi, <span class="js-user-name">BEAUTIES</span>
+      </span>
+      <a href="profile.html" class="nav-profile-icon-link" title="Profile" aria-label="Profile">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div style="text-align:center; max-width:640px; margin:0 auto 24px;">
+      <span class="badge-pill">Virtual Complexion Try-On</span>
+      <h1 style="font-size:38px; margin:10px 0 6px;">AR Filter Natural Sheer</h1>
+      <p style="font-size:13.5px; color:var(--text-muted); line-height:1.55;">
+        Makeup tipis & breathable yang otomatis beradaptasi dengan undertone kulit Anda. Tekstur asli kulit tetap
+        terlihat segar tanpa efek tebal / dempul.
+      </p>
+    </div>
+
+    <div class="ar-layout-grid"
+      style="display:grid; grid-template-columns:1fr 1fr; gap:30px; align-items:flex-start; max-width:1000px; margin:0 auto;">
+
+      <!-- KAMERA AR FILTER -->
+      <div class="ar-camera-box" id="arCameraBox">
+        <video id="arFoundationVideo" autoplay playsinline muted></video>
+        <!-- Canvas 1: Color Harmonization (tipis & transparan) -->
+        <canvas id="arSkinMultiplyCanvas" class="ar-skin-canvas"></canvas>
+        <!-- Canvas 2: Soft Light Natural Glow -->
+        <canvas id="arSkinSoftCanvas" class="ar-skin-glow-canvas"></canvas>
+        <!-- Canvas 3: Soft Cheek Blush & Sheer Lip Tint -->
+        <canvas id="arMakeupCanvas" class="ar-makeup-canvas"></canvas>
+
+        <!-- Top Badges Overlay -->
+        <div class="ar-top-overlay">
+          <span class="ar-live-badge">
+            <span class="ar-live-dot"></span>
+            LIVE AR TRY-ON
+          </span>
+          <span class="ar-tone-badge" id="arCameraToneTag">TONE: WARM</span>
+        </div>
+
+        <!-- Banner Indikator Tahan Wajah Asli -->
+        <div id="rawCompareIndicator" class="ar-raw-indicator">
+          👁️ Kamera Asli (Tanpa Filter)
+        </div>
+
+        <!-- Bottom Controls Overlay -->
+        <div class="ar-bottom-overlay">
+          <div id="activeShadeLabel" class="ar-shade-pill">
+            Shade Aktif: W01 Warm Honey
+          </div>
+          <button type="button" id="btnCompareRaw" class="ar-compare-btn"
+            title="Tahan tombol ini untuk melihat wajah asli tanpa filter">
+            👁️ Tahan: Wajah Asli
+          </button>
+        </div>
+      </div>
+
+      <!-- KONTROL PENGATURAN MAKEUP & SHADE -->
+      <div class="panel-box" style="margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <div>
+                <span class="badge-pill" style="font-size:10px; margin-bottom:4px;">Natural Sheer Finish</span>
+                <h2 style="font-size:22px; margin:4px 0 0;">Pilihan Shade</h2>
+              </div>
+              <span style="font-size:11.5px; color:var(--text-muted);">Formula Tipis & Alami</span>
+            </div>
+
+            <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:18px; line-height:1.5;">
+              Formula makeup diselaraskan tipis alami (breathable) agar pori-pori dan kilau sehat wajah Anda tetap
+              bersinar.
+            </p>
+
+            <div id="foundationSwatchesGrid"
+              style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:18px;"></div>
+
+            <!-- Tombol Aksi -->
+            <div style="display:flex; gap:10px;">
+              <button type="button" class="btn-outline btn-sm" style="flex:1;" onclick="resetFoundationFilter()">
+                Reset (Kamera Asli)
+              </button>
+              <a href="scan.html" class="btn-primary btn-sm" style="flex:1; text-align:center; padding-top:9px;">
+                Pindai Ulang AI Face Scan →
+              </a>
+            </div>
+          </div>
+        </div>
+  </main>
+
+  <footer id="glossaGlobalFooter"></footer>
+
+  <script src="assets/js/catalog-data.js"></script>
+  <script src="assets/js/main.js?v=20261129_07"></script>
+  <script>
+    // Koleksi shade foundation + harmonisasi blush on & lip tint alami sesuai undertone
+    const FOUNDATION_SHADES = [
+      {
+        code: 'C01',
+        name: 'Cool Porcelain',
+        undertone: 'Cool',
+        hex: '#F4D5C6',
+        desc: 'Fair dengan pink/rosy hue alami',
+        blushHex: '#DE738A',
+        lipHex: '#B93856'
+      },
+      {
+        code: 'C02',
+        name: 'Cool Rosy Ivory',
+        undertone: 'Cool',
+        hex: '#E8BFA9',
+        desc: 'Light-Medium dengan cool rosy undertone',
+        blushHex: '#D9657E',
+        lipHex: '#AD2D4C'
+      },
+      {
+        code: 'N01',
+        name: 'Neutral Soft Beige',
+        undertone: 'Neutral',
+        hex: '#E6C2A3',
+        desc: 'Light-Medium netral seimbang',
+        blushHex: '#CF7167',
+        lipHex: '#A64652'
+      },
+      {
+        code: 'N02',
+        name: 'Neutral Sand',
+        undertone: 'Neutral',
+        hex: '#D6AA84',
+        desc: 'Medium neutral dengan kesan segar alami',
+        blushHex: '#C5665D',
+        lipHex: '#993D49'
+      },
+      {
+        code: 'W01',
+        name: 'Warm Honey',
+        undertone: 'Warm',
+        hex: '#CFA074',
+        desc: 'Medium dengan golden peach undertone',
+        blushHex: '#DB6E4D',
+        lipHex: '#B54A33'
+      },
+      {
+        code: 'W02',
+        name: 'Warm Golden Tan',
+        undertone: 'Warm',
+        hex: '#BA8558',
+        desc: 'Tan hangat dengan golden glow alami',
+        blushHex: '#CE6140',
+        lipHex: '#A33C27'
+      }
+    ];
+
+    // State Pengaturan Filter
+    let makeupCoverage = 0.22; // Default: 22% (Tipis & Alami)
+    let enableSkinTint = true;
+    let enableBlush = true;
+    let enableLips = true;
+    let isComparingRaw = false;
+    let selectedHex = FOUNDATION_SHADES[4].hex; // W01 Warm Honey default
+    let selectedTitle = `${FOUNDATION_SHADES[4].code} ${FOUNDATION_SHADES[4].name}`;
+    let isFilterEnabled = true;
+    let arFaceMesh = null;
+
+    // Landmark MediaPipe FaceMesh untuk presisi kontur, mata, alis, bibir & pipi
+    const FACE_OVAL_IDX = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109];
+    const LEFT_EYE_IDX = [33, 246, 161, 160, 159, 158, 157, 173, 133, 155, 154, 153, 145, 144, 163, 7];
+    const RIGHT_EYE_IDX = [362, 398, 384, 385, 386, 387, 388, 466, 263, 249, 390, 373, 374, 380, 381, 382];
+    const LEFT_BROW_IDX = [70, 63, 105, 66, 107, 55, 65, 52, 53, 46];
+    const RIGHT_BROW_IDX = [300, 293, 334, 296, 336, 285, 295, 282, 283, 276];
+    const OUTER_LIP_IDX = [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 269, 267, 0, 37, 39, 40, 185];
+    const INNER_LIP_IDX = [78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 308, 415, 310, 311, 312, 13, 82, 81, 80, 191];
+
+    function hexToRgb(hex) {
+      const clean = (hex || '#CFA074').replace('#', '');
+      return {
+        r: parseInt(clean.substring(0, 2), 16) || 207,
+        g: parseInt(clean.substring(2, 4), 16) || 160,
+        b: parseInt(clean.substring(4, 6), 16) || 116
+      };
+    }
+
+    function mapPtToBox(pt, videoEl, boxEl) {
+      const cw = boxEl.clientWidth;
+      const ch = boxEl.clientHeight;
+      const vw = videoEl.videoWidth || 640;
+      const vh = videoEl.videoHeight || 640;
+
+      const scale = Math.max(cw / vw, ch / vh);
+      const scaledW = vw * scale;
+      const scaledH = vh * scale;
+      const offsetX = (cw - scaledW) / 2;
+      const offsetY = (ch - scaledH) / 2;
+
+      return {
+        x: (1 - pt.x) * scaledW + offsetX,
+        y: pt.y * scaledH + offsetY
+      };
+    }
+
+    // Kontur wajah mencakup dahi alami tanpa melewati batas hijab atau rambut
+    function traceFullFaceWithForehead(ctx, landmarks, videoEl, boxEl) {
+      const topPt = mapPtToBox(landmarks[10], videoEl, boxEl);
+      const chinPt = mapPtToBox(landmarks[152], videoEl, boxEl);
+      const browPt = mapPtToBox(landmarks[9], videoEl, boxEl);
+
+      const upVecX = topPt.x - chinPt.x;
+      const upVecY = topPt.y - chinPt.y;
+      const faceHeight = Math.hypot(upVecX, upVecY) || 1;
+      const unitUpX = upVecX / faceHeight;
+      const unitUpY = upVecY / faceHeight;
+
+      FACE_OVAL_IDX.forEach((idx, i) => {
+        const p = mapPtToBox(landmarks[idx], videoEl, boxEl);
+        let fx = p.x;
+        let fy = p.y;
+
+        const relY = p.y - browPt.y;
+        if (relY < 0) {
+          const upperRatio = Math.min(1, Math.abs(relY) / (faceHeight * 0.24));
+          const foreheadLift = faceHeight * 0.08 * upperRatio;
+          fx += unitUpX * foreheadLift;
+          fy += unitUpY * foreheadLift;
+        }
+
+        if (i === 0) ctx.moveTo(fx, fy);
+        else ctx.lineTo(fx, fy);
+      });
+      ctx.closePath();
+    }
+
+    function traceClosedLoop(ctx, indices, landmarks, videoEl, boxEl, expandScale = 1) {
+      if (expandScale === 1) {
+        indices.forEach((idx, i) => {
+          const p = mapPtToBox(landmarks[idx], videoEl, boxEl);
+          if (i === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.closePath();
+        return;
+      }
+
+      let cx = 0, cy = 0;
+      const pts = indices.map((idx) => {
+        const p = mapPtToBox(landmarks[idx], videoEl, boxEl);
+        cx += p.x;
+        cy += p.y;
+        return p;
+      });
+      cx /= pts.length;
+      cy /= pts.length;
+
+      pts.forEach((p, i) => {
+        const ex = cx + (p.x - cx) * expandScale;
+        const ey = cy + (p.y - cy) * expandScale;
+        if (i === 0) ctx.moveTo(ex, ey);
+        else ctx.lineTo(ex, ey);
+      });
+      ctx.closePath();
+    }
+
+    // Layer 1 & 2: Sheer Skin Tint (Penyatu rona kulit yang tipis & transparan)
+    function paintCleanSkinLayer(ctx, alphaVal, blurPx, landmarks, videoEl, boxEl, rgb) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.filter = `blur(${blurPx}px)`;
+      ctx.beginPath();
+      traceFullFaceWithForehead(ctx, landmarks, videoEl, boxEl);
+      ctx.fillStyle = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alphaVal})`;
+      ctx.fill();
+
+      // Hapus warna di area mata, alis, dan bibir agar tetap jernih 100%
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.filter = 'blur(4px)';
+      ctx.fillStyle = 'rgba(0, 0, 0, 1)';
+
+      ctx.beginPath();
+      traceClosedLoop(ctx, LEFT_EYE_IDX, landmarks, videoEl, boxEl, 1.25);
+      ctx.fill();
+
+      ctx.beginPath();
+      traceClosedLoop(ctx, RIGHT_EYE_IDX, landmarks, videoEl, boxEl, 1.25);
+      ctx.fill();
+
+      ctx.beginPath();
+      traceClosedLoop(ctx, LEFT_BROW_IDX, landmarks, videoEl, boxEl, 1.25);
+      ctx.fill();
+
+      ctx.beginPath();
+      traceClosedLoop(ctx, RIGHT_BROW_IDX, landmarks, videoEl, boxEl, 1.25);
+      ctx.fill();
+
+      ctx.beginPath();
+      traceClosedLoop(ctx, OUTER_LIP_IDX, landmarks, videoEl, boxEl, 1.15);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // Layer 3A: Soft Diffused Cheek Blush (Perona pipi alami yang merata lembut)
+    function renderCheekBlush(ctx, landmarks, videoEl, boxEl, blushColorHex, coverage) {
+      const pLeft = mapPtToBox(landmarks[50], videoEl, boxEl);
+      const pRight = mapPtToBox(landmarks[280], videoEl, boxEl);
+      const chin = mapPtToBox(landmarks[152], videoEl, boxEl);
+      const top = mapPtToBox(landmarks[10], videoEl, boxEl);
+      const faceHeight = Math.hypot(top.x - chin.x, top.y - chin.y) || 200;
+
+      const radius = faceHeight * 0.15;
+      const bRgb = hexToRgb(blushColorHex);
+      const alpha = Math.min(0.22, coverage * 0.65);
+
+      [pLeft, pRight].forEach((pt) => {
+        ctx.save();
+        ctx.filter = 'blur(7px)';
+        const grad = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, radius);
+        grad.addColorStop(0, `rgba(${bRgb.r}, ${bRgb.g}, ${bRgb.b}, ${alpha.toFixed(3)})`);
+        grad.addColorStop(0.55, `rgba(${bRgb.r}, ${bRgb.g}, ${bRgb.b}, ${(alpha * 0.42).toFixed(3)})`);
+        grad.addColorStop(1, `rgba(${bRgb.r}, ${bRgb.g}, ${bRgb.b}, 0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    // Layer 3B: Sheer Lip Tint (Pewarna bibir tipis & fresh, gigi tetap bersih saat tersenyum)
+    function renderSheerLips(ctx, landmarks, videoEl, boxEl, lipColorHex, coverage) {
+      const lRgb = hexToRgb(lipColorHex);
+      const alpha = Math.min(0.25, coverage * 0.72);
+
+      ctx.save();
+      ctx.filter = 'blur(2px)';
+      ctx.fillStyle = `rgba(${lRgb.r}, ${lRgb.g}, ${lRgb.b}, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      traceClosedLoop(ctx, OUTER_LIP_IDX, landmarks, videoEl, boxEl, 1.0);
+      ctx.fill();
+
+      // Jika bibir terbuka saat berbicara atau tersenyum, bersihkan area dalam mulut
+      const p13 = mapPtToBox(landmarks[13], videoEl, boxEl);
+      const p14 = mapPtToBox(landmarks[14], videoEl, boxEl);
+      if (Math.hypot(p13.x - p14.x, p13.y - p14.y) > 7) {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.filter = 'blur(1px)';
+        ctx.fillStyle = 'rgba(0, 0, 0, 1)';
+        ctx.beginPath();
+        traceClosedLoop(ctx, INNER_LIP_IDX, landmarks, videoEl, boxEl, 0.95);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    // Main Renderer: Menggabungkan lapisan makeup tipis & alami
+    function renderRealisticSkinFilter(landmarks) {
+      const boxEl = document.getElementById('arCameraBox');
+      const videoEl = document.getElementById('arFoundationVideo');
+      const mulCanvas = document.getElementById('arSkinMultiplyCanvas');
+      const softCanvas = document.getElementById('arSkinSoftCanvas');
+      const makeupCanvas = document.getElementById('arMakeupCanvas');
+      if (!boxEl || !videoEl || !mulCanvas || !softCanvas || !makeupCanvas) return;
+
+      const w = boxEl.clientWidth;
+      const h = boxEl.clientHeight;
+      if (mulCanvas.width !== w || mulCanvas.height !== h) {
+        mulCanvas.width = w;
+        mulCanvas.height = h;
+        softCanvas.width = w;
+        softCanvas.height = h;
+        makeupCanvas.width = w;
+        makeupCanvas.height = h;
+      }
+
+      const mCtx = mulCanvas.getContext('2d');
+      const sCtx = softCanvas.getContext('2d');
+      const kCtx = makeupCanvas.getContext('2d');
+      mCtx.clearRect(0, 0, w, h);
+      sCtx.clearRect(0, 0, w, h);
+      kCtx.clearRect(0, 0, w, h);
+
+      if (!landmarks || !isFilterEnabled || isComparingRaw) return;
+
+      const activeShade = FOUNDATION_SHADES.find((s) => s.hex === selectedHex) || FOUNDATION_SHADES[0];
+      const rgb = hexToRgb(selectedHex);
+
+      // 1. Sheer Skin Tint (Penyatu Tone Kulit Tipis)
+      if (enableSkinTint) {
+        paintCleanSkinLayer(mCtx, (makeupCoverage * 0.65).toFixed(2), 9, landmarks, videoEl, boxEl, rgb);
+        paintCleanSkinLayer(sCtx, (makeupCoverage * 0.85).toFixed(2), 8, landmarks, videoEl, boxEl, rgb);
+      }
+
+      // 2. Soft Cheek Flush (Blush Alami)
+      if (enableBlush) {
+        renderCheekBlush(kCtx, landmarks, videoEl, boxEl, activeShade.blushHex, makeupCoverage);
+      }
+
+      // 3. Sheer Lip Tint (Bibir Segar)
+      if (enableLips) {
+        renderSheerLips(kCtx, landmarks, videoEl, boxEl, activeShade.lipHex, makeupCoverage);
+      }
+    }
+
+    // Render Grid Pilihan Shade dengan Rekomendasi Undertone
+    function renderFoundationSwatches() {
+      const grid = document.getElementById('foundationSwatchesGrid');
+      const userRes = getActiveBeautyResult();
+      const userUt = (userRes && userRes.isScanned && userRes.undertone) ? userRes.undertone : null;
+
+      grid.innerHTML = FOUNDATION_SHADES.map((s) => {
+        const isRecommended = userUt ? (s.undertone.toLowerCase() === userUt.toLowerCase()) : false;
+        const isCurrentActive = s.hex === selectedHex;
+
+        return `
+          <button type="button" class="swatch-circle-btn ${isCurrentActive ? 'active' : ''}" onclick="selectFoundationShade('${s.hex}', '${s.code} ${s.name}', this)">
+            ${isRecommended ? '<span class="swatch-rec-badge">✨ Cocok</span>' : ''}
+            <span style="width:36px; height:36px; border-radius:50%; background:${s.hex}; border:2px solid #fff; box-shadow:0 3px 8px rgba(0,0,0,0.16);"></span>
+            <strong style="font-size:12px; color:var(--burgundy);">${s.code}</strong>
+            <span style="font-size:11px; color:var(--text-dark); text-align:center; line-height:1.2;">${s.name}</span>
+            <span style="font-size:9.5px; font-weight:700; color:${isRecommended ? '#1F7A3E' : 'var(--text-muted)'};">${s.undertone} Tone</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectFoundationShade(hex, label, btnEl) {
+      selectedHex = hex;
+      selectedTitle = label;
+      isFilterEnabled = true;
+
+      const activeShade = FOUNDATION_SHADES.find((s) => s.hex === hex) || FOUNDATION_SHADES[0];
+      document.querySelectorAll('.swatch-circle-btn').forEach((b) => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      document.getElementById('activeShadeLabel').textContent = `Shade: ${label}`;
+      document.getElementById('arCameraToneTag').textContent = `TONE: ${activeShade.undertone.toUpperCase()}`;
+    }
+
+    function resetFoundationFilter() {
+      isFilterEnabled = false;
+      renderRealisticSkinFilter(null);
+      document.getElementById('activeShadeLabel').textContent = 'Kamera Asli (Tanpa Filter)';
+      document.querySelectorAll('.swatch-circle-btn').forEach((b) => b.classList.remove('active'));
+    }
+
+    // Fitur Tahan untuk Membandingkan Wajah Asli vs Filter
+    function setupCompareHoldButton() {
+      const btn = document.getElementById('btnCompareRaw');
+      const ind = document.getElementById('rawCompareIndicator');
+      if (!btn || !ind) return;
+
+      function startHold(e) {
+        if (e) e.preventDefault();
+        isComparingRaw = true;
+        btn.classList.add('holding');
+        ind.style.display = 'block';
+        document.getElementById('arSkinMultiplyCanvas').style.opacity = '0';
+        document.getElementById('arSkinSoftCanvas').style.opacity = '0';
+        document.getElementById('arMakeupCanvas').style.opacity = '0';
+      }
+
+      function endHold(e) {
+        if (e) e.preventDefault();
+        isComparingRaw = false;
+        btn.classList.remove('holding');
+        ind.style.display = 'none';
+        document.getElementById('arSkinMultiplyCanvas').style.opacity = '1';
+        document.getElementById('arSkinSoftCanvas').style.opacity = '1';
+        document.getElementById('arMakeupCanvas').style.opacity = '1';
+      }
+
+      btn.addEventListener('mousedown', startHold);
+      window.addEventListener('mouseup', endHold);
+      btn.addEventListener('touchstart', startHold, { passive: false });
+      window.addEventListener('touchend', endHold);
+      window.addEventListener('touchcancel', endHold);
+    }
+
+    // Penyelarasan Otomatis Berdasarkan Profil Undertone Pengguna (Formula Tipis & Alami)
+    function setupUserUndertoneAdaptation() {
+      const userRes = getActiveBeautyResult();
+      const ut = (userRes && userRes.isScanned && userRes.undertone) ? userRes.undertone : null;
+
+      const camTone = document.getElementById('arCameraToneTag');
+      if (camTone) camTone.textContent = ut ? `TONE: ${ut.toUpperCase()}` : 'TONE: NETRAL';
+
+      // Otomatis pilih shade yang cocok jika sudah melakukan scan
+      if (ut) {
+        const matchedShade = FOUNDATION_SHADES.find((s) => s.undertone.toLowerCase() === ut.toLowerCase());
+        if (matchedShade) {
+          selectedHex = matchedShade.hex;
+          selectedTitle = `${matchedShade.code} ${matchedShade.name}`;
+          const activeLabel = document.getElementById('activeShadeLabel');
+          if (activeLabel) activeLabel.textContent = `Shade: ${selectedTitle}`;
+        }
+      }
+    }
+
+    // Inisialisasi Kamera AR MediaPipe FaceMesh
+    async function initArCamera() {
+      if (typeof FaceMesh !== 'undefined') {
+        arFaceMesh = new FaceMesh({
+          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
+        });
+        arFaceMesh.setOptions({
+          maxNumFaces: 1,
+          refineLandmarks: true,
+          minDetectionConfidence: 0.55,
+          minTrackingConfidence: 0.55
+        });
+        arFaceMesh.onResults((results) => {
+          const landmarks =
+            results.multiFaceLandmarks && results.multiFaceLandmarks.length > 0
+              ? results.multiFaceLandmarks[0]
+              : null;
+          renderRealisticSkinFilter(landmarks);
+        });
+      }
+
+      try {
+        const videoEl = document.getElementById('arFoundationVideo');
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 640 } },
+          audio: false
+        });
+        videoEl.srcObject = stream;
+        videoEl.onloadedmetadata = () => {
+          async function trackFrame() {
+            if (videoEl.readyState >= 2 && arFaceMesh) {
+              try {
+                await arFaceMesh.send({ image: videoEl });
+              } catch (e) { }
+            }
+            requestAnimationFrame(trackFrame);
+          }
+          trackFrame();
+        };
+      } catch (e) {
+        document.getElementById('activeShadeLabel').textContent = '❌ Aktifkan izin kamera untuk mencoba AR Filter';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupUserUndertoneAdaptation();
+      renderFoundationSwatches();
+      setupCompareHoldButton();
+      initArCamera();
+    });
+  </script>
+</body>
+
+</html>

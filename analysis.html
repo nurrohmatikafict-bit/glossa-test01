@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLOSSA — Analyzing Your Beauty Profile</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    .pulse-ring {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 4px solid var(--burgundy);
+      border-top-color: transparent;
+      animation: spinLoader 1s linear infinite;
+      margin: 0 auto 24px;
+    }
+    @keyframes spinLoader {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <a href="dashboard.html" class="brand-logo">
+      <img src="assets/images/logo-glossa.png" alt="GLOSSA Logo" onerror="this.style.display='none'" />
+      <span>GLOSSA</span>
+    </a>
+  </header>
+
+  <main class="container" style="display:flex; align-items:center; justify-content:center; min-height:74vh;">
+    <div class="panel-box" style="max-width:480px; width:100%; text-align:center; padding:48px 36px;">
+      <div class="pulse-ring"></div>
+      <span class="badge-pill">AI Dual-Model Processing</span>
+      <h1 style="font-size:34px; margin:14px 0 10px;">Analyzing Your Beauty Profile...</h1>
+      <p id="analysisStepText" style="font-size:13.5px; color:var(--text-muted);">
+        Mendeteksi skin undertone & rona alami kulit wajah Anda...
+      </p>
+    </div>
+  </main>
+
+  <footer>
+    <strong>GLOSSA</strong>
+    <span>© 2026 GLOSSA. All rights reserved.</span>
+  </footer>
+
+  <script src="assets/js/catalog-data.js"></script>
+  <script src="assets/js/main.js?v=20261124_02"></script>
+  <script>
+    const steps = [
+      'Mendeteksi skin undertone & rona alami kulit wajah Anda...',
+      'Mengklasifikasikan 6 proporsi struktur Face Shape...',
+      'Menyusun 5 warna inti & rekomendasi shade makeup multi-brand...'
+    ];
+    let stepIdx = 0;
+    const stepInterval = setInterval(() => {
+      stepIdx++;
+      if (stepIdx < steps.length) {
+        document.getElementById('analysisStepText').textContent = steps[stepIdx];
+      }
+    }, 850);
+
+    setTimeout(() => {
+      clearInterval(stepInterval);
+      window.location.href = 'beauty-profile.html';
+    }, 2600);
+  </script>
+</body>
+</html>

@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLOSSA — AI Personal Color & Face Shape Stylist</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    /* =========================================================
+       1. HERO SECTION & INTERACTIVE 3D STAGE
+       ========================================================= */
+    .hero-showcase {
+      display: grid;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 38px;
+      align-items: center;
+      margin-bottom: 56px;
+      padding: 42px 38px;
+      border-radius: 28px;
+      background: #FFFFFF;
+      border: 1px solid #F1DCE0;
+      box-shadow: 0 18px 42px rgba(142, 22, 30, 0.06);
+    }
+
+    .hero-3d-stage {
+      perspective: 1000px;
+      padding: 10px;
+    }
+
+    /* Wrapper luar khusus gerak mengambang halus agar tidak bentrok dengan 3D tilt */
+    .hero-float-wrapper {
+      animation: heroGentleBob 4.5s ease-in-out infinite alternate;
+    }
+
+    .hero-3d-stage:hover .hero-float-wrapper {
+      animation-play-state: paused;
+    }
+
+    /* Kartu 3D utama yang bebas berputar mengikuti kursor */
+    .hero-aurora-card {
+      position: relative;
+      width: 100%;
+      height: 430px;
+      border-radius: 26px;
+      transform-style: preserve-3d;
+      transition: transform 0.14s ease-out, box-shadow 0.25s ease;
+      will-change: transform;
+      cursor: pointer;
+    }
+
+    .hero-aurora-surface {
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #F9C6DA 0%, #DEC3F5 50%, #B9DCFA 100%);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 24px 48px rgba(124, 77, 155, 0.22);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-aurora-surface::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at var(--mx, 50%) var(--my, 35%),
+        rgba(255, 255, 255, 0.58) 0%,
+        rgba(255, 255, 255, 0) 62%
+      );
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .aurora-orb-1,
+    .aurora-orb-2 {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(28px);
+      pointer-events: none;
+    }
+
+    .aurora-orb-1 {
+      width: 190px;
+      height: 190px;
+      top: -30px;
+      left: -25px;
+      background: rgba(255, 166, 201, 0.72);
+    }
+
+    .aurora-orb-2 {
+      width: 210px;
+      height: 210px;
+      bottom: -40px;
+      right: -30px;
+      background: rgba(147, 197, 253, 0.78);
+    }
+
+    .hero-character-img {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 18%;
+      display: block;
+      transition: transform 0.2s ease-out;
+    }
+
+    .hero-aurora-card:hover .hero-character-img {
+      transform: scale(1.04);
+    }
+
+    /* Floating Pills melayang maju di ruang 3D (translateZ) */
+    .floating-pill-3d {
+      position: absolute;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid #FFFFFF;
+      border-radius: 14px;
+      padding: 10px 15px;
+      box-shadow: 0 14px 28px rgba(84, 34, 68, 0.16);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--burgundy);
+      transform: translateZ(52px);
+      pointer-events: none;
+    }
+
+    .pill-top-left { top: 22px; left: -12px; }
+    .pill-mid-right { top: 47%; right: -14px; }
+    .pill-bottom-left { bottom: 22px; left: -12px; }
+
+    .pill-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       2. KARTU FITUR 3D TILT
+       ========================================================= */
+    .tilt-stage-3d {
+      perspective: 1000px;
+    }
+
+    .tilt-card-3d {
+      position: relative;
+      height: 100%;
+      background: #FFFFFF;
+      border: 1px solid #F0DCE0;
+      border-radius: 22px;
+      padding: 26px 24px;
+      box-shadow: 0 10px 26px rgba(142, 22, 30, 0.045);
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out, box-shadow 0.25s ease, border-color 0.25s ease;
+      will-change: transform;
+    }
+
+    .tilt-card-3d:hover {
+      border-color: #DCABB6;
+      box-shadow: 0 22px 42px rgba(142, 22, 30, 0.12);
+    }
+
+    .tilt-glare-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .tilt-glare-layer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at var(--mx, 50%) var(--my, 50%),
+        rgba(252, 233, 236, 0.65) 0%,
+        rgba(255, 255, 255, 0) 65%
+      );
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .tilt-card-3d:hover .tilt-glare-layer::after {
+      opacity: 1;
+    }
+
+    .tilt-pop-z {
+      transform: translateZ(26px);
+    }
+
+    .feature-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .feature-icon-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #FCE9EC 0%, #F3E8FF 100%);
+      color: var(--burgundy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .feature-step-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--burgundy);
+      background: #FCE9EC;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    .step-badge-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--burgundy);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    /* =========================================================
+       3. KOMENTAR TESTIMONI BERGERAK ("KATA MEREKA TENTANG GLOSSA")
+       ========================================================= */
+    .testimonial-section {
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      margin: 56px 0 24px;
+      padding: 12px 0;
+    }
+
+    .marquee-wrapper {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      padding: 14px 0;
+    }
+
+    .marquee-wrapper::before,
+    .marquee-wrapper::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 56px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .marquee-wrapper::before {
+      left: 0;
+      background: linear-gradient(to right, var(--bg-cream, #FDF8F7) 0%, rgba(253, 248, 247, 0) 100%);
+    }
+
+    .marquee-wrapper::after {
+      right: 0;
+      background: linear-gradient(to left, var(--bg-cream, #FDF8F7) 0%, rgba(253, 248, 247, 0) 100%);
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 20px;
+      width: max-content;
+      animation: glossaScrollMarquee 32s linear infinite;
+    }
+
+    .marquee-wrapper:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    .testi-card {
+      width: 340px;
+      flex-shrink: 0;
+      background: #FFFFFF;
+      border: 1px solid #EFE0E3;
+      border-radius: 22px;
+      padding: 22px 24px;
+      box-shadow: 0 10px 24px rgba(142, 22, 30, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .testi-card:hover {
+      transform: translateY(-4px);
+      border-color: #DCAAB5;
+    }
+
+    .testi-stars {
+      display: flex;
+      gap: 3px;
+      color: #D97706;
+      margin-bottom: 10px;
+    }
+
+    .testi-quote {
+      font-size: 13.5px;
+      color: var(--text-dark);
+      line-height: 1.6;
+      margin: 0 0 16px;
+    }
+
+    .testi-user-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid #F6ECEE;
+    }
+
+    .testi-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FCE9EC 0%, #E9D8FD 100%);
+      color: var(--burgundy);
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .testi-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--burgundy);
+      background: #FCE9EC;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    @keyframes glossaScrollMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @keyframes heroGentleBob {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-8px); }
+    }
+
+    .cta-banner-3d {
+      border-radius: 26px;
+      padding: 42px 36px;
+      background: linear-gradient(135deg, #FCE9EC 0%, #EFE5FC 52%, #E3F0FD 100%);
+      border: 1px solid #EBD5DF;
+      text-align: center;
+      margin-top: 44px;
+    }
+
+    /* =========================================================
+       4. FOOTER
+       ========================================================= */
+    .glossa-footer {
+      background: #FFFFFF;
+      border-top: 2px solid var(--burgundy, #8E161E);
+      margin-top: 60px;
+      padding: 44px 24px 28px;
+    }
+
+    .glossa-footer-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 32px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid #EFE0DC;
+    }
+
+    .glossa-footer-link {
+      color: var(--text-dark, #2B1A1D);
+      text-decoration: none;
+      font-size: 13.5px;
+      transition: color 0.2s ease;
+    }
+
+    .glossa-footer-link:hover {
+      color: var(--burgundy, #8E161E);
+    }
+
+    @media (max-width: 920px) {
+      .hero-showcase { grid-template-columns: 1fr; padding: 28px 22px; }
+      .hero-aurora-card { height: 370px; }
+      .pill-top-left, .pill-bottom-left { left: 12px; }
+      .pill-mid-right { right: 12px; }
+      #landingFaceShapesGrid { grid-template-columns: repeat(2, 1fr) !important; }
+      .glossa-footer-grid { grid-template-columns: 1fr; gap: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="brand-logo">
+      <img src="assets/images/logo-glossa.png" alt="GLOSSA Logo" width="38" height="38" onerror="this.style.display='none'" />
+      <span>GLOSSA</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html" class="active">Home</a>
+      <a href="#howItWorks">How It Works</a>
+      <a href="#appFeatures">Inside GLOSSA</a>
+      <a href="#faceShapeSection">Face Shape Guide</a>
+      <a href="#testimonials">Reviews</a>
+    </nav>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <a href="login.html" class="btn-outline btn-sm">Sign In</a>
+      <a href="register.html" class="btn-primary btn-sm">Create Account</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. HERO SECTION + KOTAK 3D INTERAKTIF -->
+    <section class="hero-showcase">
+      <div>
+        <span class="badge-pill">AI PERSONAL COLOR & FACE SHAPE STYLIST</span>
+        <h1 style="font-size:48px; margin:14px 0; line-height:1.12;">
+          Discover Your Natural Beauty with GLOSSA
+        </h1>
+        <p style="font-size:15px; color:var(--text-muted); line-height:1.7; margin-bottom:28px;">
+          Analisis <b>Skin Undertone</b> dan <b>Face Shape</b> berbasis AI untuk mencoba AR Filter, mengetahui titik penempatan contour & highlighter, menemukan produk makeup, tutorial video sesuai hasil scan, hingga panduan warna pakaian di Wardrobe Anda.
+        </p>
+        <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center;">
+          <a href="register.html" class="btn-primary" style="display:inline-flex; align-items:center; gap:8px;">
+            <span>Get Started</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+          <a href="login.html" class="btn-outline">Sign In to Dashboard</a>
+        </div>
+      </div>
+
+      <!-- KARTU 3D INTERAKTIF -->
+      <div class="hero-3d-stage">
+        <div class="hero-float-wrapper">
+          <div class="hero-aurora-card" data-tilt-3d data-tilt-max="14">
+            <div class="floating-pill-3d pill-top-left">
+              <span class="pill-dot" style="background:#D95E72;"></span>
+              <span>AI Skin & Face Scan</span>
+            </div>
+
+            <div class="floating-pill-3d pill-mid-right">
+              <span class="pill-dot" style="background:#8B5CF6;"></span>
+              <span>AR Filter Shade Foundation</span>
+            </div>
+
+            <div class="floating-pill-3d pill-bottom-left">
+              <span class="pill-dot" style="background:#3B82F6;"></span>
+              <span>Wardrobe Color Guide</span>
+            </div>
+
+            <div class="hero-aurora-surface">
+              <div class="aurora-orb-1"></div>
+              <div class="aurora-orb-2"></div>
+              <img
+                src="assets/images/hero-glossa.png"
+                alt="GLOSSA 3D Beauty Character"
+                class="hero-character-img"
+                onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=850&q=85';"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. HOW IT WORKS -->
+    <section id="howItWorks" style="margin-bottom:54px;">
+      <div style="text-align:center; margin-bottom:26px;">
+        <span class="badge-pill">HOW GLOSSA WORKS</span>
+        <h2 style="font-size:34px; margin-top:8px;">Tiga Langkah Menuju Hasil Personal Anda</h2>
+      </div>
+      <div class="grid-3" style="gap:22px;">
+        <div class="tilt-stage-3d">
+          <div class="tilt-card-3d" data-tilt-3d data-tilt-max="9">
+            <div class="tilt-glare-layer"></div>
+            <div class="tilt-pop-z">
+              <span class="step-badge-num">1</span>
+              <h3 style="font-size:21px; margin-bottom:6px;">Create Account & Sign In</h3>
+              <p style="font-size:13.5px; color:var(--text-muted); line-height:1.6;">
+                Daftar akun GLOSSA (usia minimal 15 tahun) untuk menyimpan profil kecantikan dan riwayat hasil pemindaian wajah Anda.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="tilt-stage-3d">
+          <div class="tilt-card-3d" data-tilt-3d data-tilt-max="9">
+            <div class="tilt-glare-layer"></div>
+            <div class="tilt-pop-z">
+              <span class="step-badge-num">2</span>
+              <h3 style="font-size:21px; margin-bottom:6px;">Lakukan AI Face Scan</h3>
+              <p style="font-size:13.5px; color:var(--text-muted); line-height:1.6;">
+                Pindai wajah melalui kamera untuk mengetahui Skin Undertone (Cool, Warm, Neutral) dan kategori bentuk wajah Anda.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="tilt-stage-3d">
+          <div class="tilt-card-3d" data-tilt-3d data-tilt-max="9">
+            <div class="tilt-glare-layer"></div>
+            <div class="tilt-pop-z">
+              <span class="step-badge-num">3</span>
+              <h3 style="font-size:21px; margin-bottom:6px;">Eksplorasi Hasil di Dashboard</h3>
+              <p style="font-size:13.5px; color:var(--text-muted); line-height:1.6;">
+                Gunakan AR Filter, lihat tips placement contour & highlighter, klik produk makeup, tonton tutorial sesuai hasil, dan cek warna Wardrobe.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 6 CORE FEATURES INSIDE GLOSSA -->
+    <section id="appFeatures" style="margin-bottom:54px;">
+      <div style="text-align:center; margin-bottom:28px;">
+        <span class="badge-pill">INSIDE THE APPLICATION</span>
+        <h2 style="font-size:34px; margin-top:8px;">6 Fitur Utama di Dalam GLOSSA</h2>
+        <p style="font-size:14px; color:var(--text-muted); max-width:640px; margin:6px auto 0;">
+          Arahkan kursor pada setiap kartu untuk melihat efek 3D dan ringkasan fitur yang tersedia di dalam aplikasi.
+        </p>
+      </div>
+
+      <div class="grid-3" style="gap:22px;">
+        <div class="tilt-stage-3d">
+          <div class="tilt-card-3d" data-tilt-3d data-tilt-max="10">
+            <div class="tilt-glare-layer"></div>
+            <div class="tilt-pop-z">
+              <div class="feature-header-row">
+                <div class="feature-icon-box">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                </div>
+                <span class="feature-step-tag">01 • AI SCAN</span>
+              </div>
+              <h3 style="font-size:21px; margin-bottom:6px;">AI Skin & Face Scan</h3>
+              <p style="font-size:13.5px; color:var(--text-muted); line-height:1.6;">
+                Menganalisis Skin Undertone (Cool, Warm, Neutral) dan mendeteksi struktur bentuk wajah Anda secara otomatis dari kamera.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tilt-stage-3d">
+          <div class="tilt-card-3d" data-tilt-3d data-tilt-max="10">
+            <div class="tilt-glare-layer"></div>
+            <div class="tilt-pop-z">
+              <div class="feature-header-row">
+                <div class="feature-icon-box">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/><path d="M12 12 2.1 9.1"/><path d="m12 12 3.9 7.8"/></svg>
+                </div>
+                <span class="feature-step-tag">02 • AR FILTER</span>
+              </div>
+              <h3 style="font-size:21px; margin-bottom:6px;">AR Filter</h3>
+              <p style="font-size:13.5px; color:var(--text-muted); line-height:1.6;">
+                Uji coba langsung berbagai shade foundation secara virtual di wajah Anda untuk memastikan warna base menyatu alami dengan kulit.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tilt-stage-3d">
+          <div class="tilt-card-3d" data-tilt-3d data-tilt-max="10">
+            <div class="tilt-glare-layer"></div>
+            <div class="tilt-pop-z">
+              <div class="feature-header-row">
+                <div class="feature-icon-box">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                </div>
+                <span class="feature-step-tag">03 • PLACEMENT TIPS</span>
+              </div>
+              <h3 style="font-size:21px; margin-bottom:6px;">Face Shape Placement Tips</h3>
+              <p style="font-size:13.5px; color:var(--text-muted); line-height:1.6;">
+                Merangkum panduan praktis titik aplikasi makeup sesuai bentuk wajah—seperti di mana meletakkan contour, blush, dan highlighter agar proporsi wajah seimbang.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tilt-stage-3d">
+          <div class="tilt-card-3d" data-tilt-3d data-tilt-max="10">
+            <div class="tilt-glare-layer"></div>
+            <div class="tilt-pop-z">
+              <div class="feature-header-row">
+                <div class="feature-icon-box">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                </div>
+                <span class="feature-step-tag">04 • DIRECT SHOP</span>
+              </div>
+              <h3 style="font-size:21px; margin-bottom:6px;">Direct Shop Makeup Products</h3>
+              <p style="font-size:13.5px; color:var(--text-muted); line-height:1.6;">
+                Rekomendasi produk makeup beserta kode shade yang sesuai dengan hasil undertone Anda, lengkap dengan tautan langsung menuju produk di Shopee.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tilt-stage-3d">
+          <div class="tilt-card-3d" data-tilt-3d data-tilt-max="10">
+            <div class="tilt-glare-layer"></div>
+            <div class="tilt-pop-z">
+              <div class="feature-header-row">
+                <div class="feature-icon-box">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                </div>
+                <span class="feature-step-tag">05 • TUTORIAL LINK</span>
+              </div>
+              <h3 style="font-size:21px; margin-bottom:6px;">Direct Link Video Tutorial</h3>
+              <p style="font-size:13.5px; color:var(--text-muted); line-height:1.6;">
+                Tautan video tutorial makeup dari TikTok dan YouTube yang otomatis disesuaikan dengan hasil scan Anda (misalnya hasil Neutral Undertone menampilkan tutorial khusus Neutral).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tilt-stage-3d">
+          <div class="tilt-card-3d" data-tilt-3d data-tilt-max="10">
+            <div class="tilt-glare-layer"></div>
+            <div class="tilt-pop-z">
+              <div class="feature-header-row">
+                <div class="feature-icon-box">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+                </div>
+                <span class="feature-step-tag">06 • WARDROBE</span>
+              </div>
+              <h3 style="font-size:21px; margin-bottom:6px;">Wardrobe Color Guide</h3>
+              <p style="font-size:13.5px; color:var(--text-muted); line-height:1.6;">
+                Panduan memilih warna pakaian—seperti t-shirt, kemeja, dan blouse—sesuai undertone agar kulit tampak cerah dan tidak terlihat kusam, lengkap dengan pilihan palet warna.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. REFERENSI 6 BENTUK WAJAH -->
+    <section id="faceShapeSection" class="panel-box" style="margin-bottom:20px;">
+      <div style="margin-bottom:20px;">
+        <span class="badge-pill">6 FACE SHAPE GUIDE</span>
+        <h2 style="font-size:30px; margin-top:8px;">Mengenal 6 Struktur Bentuk Wajah di GLOSSA</h2>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(6, 1fr); gap:14px;" id="landingFaceShapesGrid"></div>
+    </section>
+
+    <!-- 5. KOMENTAR TESTIMONI BERGERAK ("KATA MEREKA TENTANG GLOSSA") -->
+    <section id="testimonials" class="testimonial-section">
+      <div style="text-align:center; margin-bottom:22px;">
+        <span class="badge-pill">USER STORIES & REVIEWS</span>
+        <h2 style="font-size:34px; margin-top:8px;">Kata Mereka Tentang GLOSSA</h2>
+        <p style="font-size:13.5px; color:var(--text-muted); margin-top:4px;">
+          Pengalaman nyata pengguna menemukan shade makeup, teknik contour, dan warna pakaian yang paling sesuai.
+        </p>
+      </div>
+
+      <div class="marquee-wrapper">
+        <div class="marquee-track" id="testimonialMarqueeTrack"></div>
+      </div>
+    </section>
+
+    <!-- 6. CALL TO ACTION -->
+    <section class="cta-banner-3d">
+      <span class="badge-pill">READY TO BEGIN</span>
+      <h2 style="font-size:36px; margin:10px 0 8px;">Siap Menemukan Personal Beauty Profile Anda?</h2>
+      <p style="font-size:14px; color:var(--text-muted); max-width:560px; margin:0 auto 24px;">
+        Masuk ke akun Anda untuk memulai AI Face Scan dan membuka seluruh hasil personal Anda di Dashboard.
+      </p>
+      <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap;">
+        <a href="register.html" class="btn-primary">Create Account</a>
+        <a href="login.html" class="btn-outline">Sign In</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER LANGSUNG TERPASANG -->
+  <footer class="glossa-footer">
+    <div class="glossa-footer-grid">
+      <div>
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+          <img src="assets/images/logo-glossa.png" alt="GLOSSA" width="34" height="34" onerror="this.style.display='none'" />
+          <strong style="font-family:'Cormorant Garamond',serif; font-size:24px; color:var(--burgundy, #8E161E);">GLOSSA</strong>
+        </div>
+        <p style="font-size:13px; color:var(--text-muted, #7A6266); line-height:1.6; max-width:340px; margin:0;">
+          Platform AI Personal Color & Face Shape Stylist untuk membantu menemukan shade makeup, tips placement wajah, video tutorial, dan palet warna Wardrobe paling harmonis.
+        </p>
+      </div>
+
+      <div>
+        <div style="font-size:12.5px; font-weight:800; color:var(--burgundy, #8E161E); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:12px;">Navigation</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <a href="index.html" class="glossa-footer-link">Home</a>
+          <a href="#howItWorks" class="glossa-footer-link">How It Works</a>
+          <a href="#appFeatures" class="glossa-footer-link">Inside GLOSSA</a>
+          <a href="login.html" class="glossa-footer-link">Sign In</a>
+          <a href="register.html" class="glossa-footer-link">Create Account</a>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:12.5px; font-weight:800; color:var(--burgundy, #8E161E); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:12px;">Official Channels</div>
+        <div style="display:flex; flex-direction:column; gap:9px;">
+          <a href="https://shopee.co.id/glossa.beauty" target="_blank" rel="noopener noreferrer" class="glossa-footer-link">Shopee Official GLOSSA</a>
+          <a href="https://www.tiktok.com/@glossa.beauty9" target="_blank" rel="noopener noreferrer" class="glossa-footer-link">TikTok @glossa.beauty9</a>
+          <a href="https://www.instagram.com/yourglossa" target="_blank" rel="noopener noreferrer" class="glossa-footer-link">Instagram @yourglossa</a>
+        </div>
+      </div>
+    </div>
+
+    <div style="max-width:1200px; margin:18px auto 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--text-muted, #7A6266);">
+      <span>© 2026 GLOSSA Beauty AI. All rights reserved.</span>
+      <span>Discover Your Natural Beauty with GLOSSA</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/catalog-data.js"></script>
+  <script src="assets/js/main.js?v=20261129_07"></script>
+  <script>
+    const GLOSSA_TESTIMONIALS = [
+      {
+        initials: 'AN',
+        name: 'Alya Nadhira',
+        tag: 'Neutral Undertone',
+        quote: 'Baru sadar selama ini pakai baju kuning terang bikin muka kelihatan kusam karena undertone aku Neutral. Setelah ikutin Wardrobe Color Guide GLOSSA ke Rose Beige & Muted Sage, kulit kelihatan jauh lebih cerah!'
+      },
+      {
+        initials: 'KR',
+        name: 'Keisha Rahma',
+        tag: 'Cool • Oval Face',
+        quote: 'AR Filter-nya ngebantu banget sebelum checkout di Shopee! Aku langsung ketemu shade 11C yang nyatu di kulit tanpa abu-abu atau keorenan.'
+      },
+      {
+        initials: 'DP',
+        name: 'Dinda Putri',
+        tag: 'Warm • Round Face',
+        quote: 'Tips placement contour & highlighter buat Round Face ringkas dan gampang dipraktikkin. Pipi kelihatan lebih tirus dan link tutorial TikTok-nya juga langsung pas buat Warm Undertone.'
+      },
+      {
+        initials: 'SM',
+        name: 'Salsabila Maharani',
+        tag: 'Neutral • Heart Face',
+        quote: 'Suka banget sama panduan warna kemeja & t-shirt di fitur Wardrobe. Enggak bingung lagi milih warna atasan kalau mau ketemu klien atau ngampus.'
+      },
+      {
+        initials: 'NC',
+        name: 'Nadia Clarissa',
+        tag: 'Cool • Diamond Face',
+        quote: 'Dulu salah terus taruh blush on yang bikin tulang pipi makin lebar. Setelah cek Face Shape Placement Tips di GLOSSA, hasil makeup harian jadi jauh lebih lembut dan proporsional.'
+      },
+      {
+        initials: 'RF',
+        name: 'Rania Febrianti',
+        tag: 'Warm • Square Face',
+        quote: 'Praktis banget karena dari hasil AI Scan langsung dikasih rekomendasi shade lip cream dan blush yang cocok, tinggal klik langsung menuju produk aslinya di Shopee.'
+      }
+    ];
+
+    function renderMovingTestimonials() {
+      const track = document.getElementById('testimonialMarqueeTrack');
+      if (!track) return;
+
+      const starSVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+      const fiveStars = starSVG.repeat(5);
+
+      const cardsHTML = GLOSSA_TESTIMONIALS.map(
+        (t) => `
+        <div class="testi-card">
+          <div>
+            <div class="testi-stars">${fiveStars}</div>
+            <p class="testi-quote">"${t.quote}"</p>
+          </div>
+          <div class="testi-user-row">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="testi-avatar">${t.initials}</div>
+              <div>
+                <div style="font-size:13px; font-weight:700; color:var(--text-dark);">${t.name}</div>
+                <div style="font-size:11px; color:var(--text-muted);">Verified GLOSSA User</div>
+              </div>
+            </div>
+            <span class="testi-tag">${t.tag}</span>
+          </div>
+        </div>`
+      ).join('');
+
+      track.innerHTML = cardsHTML + cardsHTML;
+    }
+
+    function initInteractive3DTilt() {
+      const cards = document.querySelectorAll('[data-tilt-3d]');
+      cards.forEach((card) => {
+        const maxTilt = parseFloat(card.getAttribute('data-tilt-max') || '10');
+
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const px = (x / rect.width) * 100;
+          const py = (y / rect.height) * 100;
+
+          const rotateY = ((x / rect.width) - 0.5) * (maxTilt * 2);
+          const rotateX = (0.5 - (y / rect.height)) * (maxTilt * 2);
+
+          card.style.setProperty('--mx', `${px}%`);
+          card.style.setProperty('--my', `${py}%`);
+          card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+        });
+      });
+    }
+
+    renderMovingTestimonials();
+    if (typeof renderAllFaceShapeCharacters === 'function') {
+      renderAllFaceShapeCharacters('landingFaceShapesGrid');
+      document.querySelectorAll('#landingFaceShapesGrid > div').forEach((item) => {
+        item.classList.add('tilt-card-3d');
+        item.style.padding = '12px 10px';
+        item.setAttribute('data-tilt-3d', '');
+        item.setAttribute('data-tilt-max', '9');
+      });
+    }
+    initInteractive3DTilt();
+  </script>
+</body>
+</html>
