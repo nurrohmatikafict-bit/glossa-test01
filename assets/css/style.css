@@ -1,5 +1,5 @@
 /* =========================================================
-   GLOSSA - LUXURY BEAUTY AI DESKTOP STYLESHEET (FULL CODE)
+   GLOSSA - LUXURY BEAUTY AI DESKTOP & RESPONSIVE STYLESHEET
    Palette: Deep Burgundy (#8E161E), Blush Cream (#FDF8F6), Soft Rose (#F6EAE5)
    ========================================================= */
 
@@ -27,6 +27,11 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
@@ -108,6 +113,7 @@ a {
   font-weight: 500;
   color: var(--text-muted);
   transition: all 0.25s ease;
+  white-space: nowrap;
 }
 
 .nav-links a:hover {
@@ -614,11 +620,6 @@ a {
 .ut-slider-arrow:active {
   transform: translateY(-50%) scale(0.92) !important;
 }
-@media (max-width: 640px) {
-  .undertone-slide {
-    padding: 6px 44px !important;
-  }
-}
 
 /* ================= CARDS (PRODUCT, OUTFIT, GUIDE, VIDEO) ================= */
 .item-card {
@@ -783,7 +784,7 @@ a {
   border-color: var(--burgundy);
 }
 
-/* ================= TAMPILAN 6: SCAN FACE (ROBOFLOW DUAL MODEL) ================= */
+/* ================= TAMPILAN 6: SCAN FACE ================= */
 .scanner-box {
   background: #120B0C;
   border-radius: var(--radius-lg);
@@ -871,7 +872,6 @@ a {
   transform: scaleX(-1);
 }
 
-/* 3 Tombol Undertone Utama di Kiri (COOL, NEUTRAL, WARM) */
 .undertone-sidebar {
   position: absolute;
   left: 20px;
@@ -906,7 +906,6 @@ a {
   box-shadow: 0 0 0 4px rgba(255, 213, 79, 0.35);
 }
 
-/* Kuas Aplikator */
 .applicator-wand {
   position: absolute;
   left: 26px;
@@ -922,7 +921,6 @@ a {
   transform: translateX(52px) rotate(-18deg) scale(1.08);
 }
 
-/* 5 Swatch Skin Tone di Area Pipi (Warna menempel di pipi, tulisan di sisi luar) */
 .cheek-swatches-overlay {
   position: absolute;
   top: 54%;
@@ -976,7 +974,6 @@ a {
   transition: all 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Saat user klik salah satu dari 5 skin tone di pipi -> melebar & menyatu di kulit pipi */
 .swatch-stripe.active-swatch .swatch-tag {
   background: var(--burgundy);
   color: #FFFFFF;
@@ -1077,15 +1074,6 @@ footer {
   background: var(--card-white);
 }
 
-@media (max-width: 960px) {
-  .landing-hero, .tiktok-filter-layout, .mannequin-grid, .grid-2, .grid-3, .grid-4, .grid-5 {
-    grid-template-columns: 1fr;
-  }
-  .nav-links {
-    display: none;
-  }
-}
-/* ================= TAMBAHAN SHOPEE DUAL LINK & FOOTER MULTI-KOLOM ================= */
 .btn-shopee-secondary {
   display: inline-flex;
   align-items: center;
@@ -1193,12 +1181,6 @@ footer {
   color: var(--text-muted);
 }
 
-@media (max-width: 960px) {
-  .glossa-footer-inner {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* ================= NAVBAR LANGUAGE TOGGLE (ID / EN) ================= */
 .glossa-lang-toggle {
   display: inline-flex;
@@ -1232,4 +1214,162 @@ footer {
 .glossa-lang-btn.active {
   background: var(--burgundy);
   color: #FFFFFF;
+}
+
+/* =========================================================
+   RESPONSIVE BREAKPOINTS (TABLET & MOBILE)
+   ========================================================= */
+@media (max-width: 960px) {
+  .navbar {
+    flex-wrap: wrap;
+    padding: 12px 4%;
+    gap: 10px;
+  }
+
+  /* Menu navigasi tetap tampil & bisa digeser horizontal di tablet/HP */
+  .nav-links {
+    display: flex !important;
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 6px 0 2px;
+    border-top: 1px solid var(--border-soft);
+    gap: 6px;
+    scrollbar-width: none;
+  }
+
+  .nav-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-links a {
+    font-size: 12px;
+    padding: 6px 12px;
+    flex-shrink: 0;
+  }
+
+  .landing-hero,
+  .tiktok-filter-layout,
+  .mannequin-grid,
+  .grid-2,
+  .grid-3,
+  .grid-4,
+  .grid-5,
+  .glossa-footer-inner {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Paksa semua inline style grid multi-kolom (beauty-profile, profile, tryon-filter, dll) menjadi 1 kolom di HP */
+  .panel-box[style*="grid-template-columns"],
+  div[style*="grid-template-columns:1fr 1fr"],
+  div[style*="grid-template-columns: 1fr 1fr"],
+  div[style*="grid-template-columns:360px 1fr"],
+  div[style*="grid-template-columns: 360px 1fr"],
+  div[style*="grid-template-columns:300px 1fr"],
+  div[style*="grid-template-columns: 300px 1fr"],
+  div[style*="grid-template-columns:220px 1fr"],
+  div[style*="grid-template-columns: 220px 1fr"] {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    width: 92%;
+    padding: 22px 0 48px;
+  }
+
+  .brand-logo {
+    font-size: 22px;
+    gap: 8px;
+  }
+
+  .brand-logo img {
+    width: 32px;
+    height: 32px;
+  }
+
+  .panel-box {
+    padding: 18px 16px;
+    border-radius: 18px;
+  }
+
+  .panel-box h1,
+  main h1 {
+    font-size: 26px !important;
+    line-height: 1.22 !important;
+    word-break: break-word;
+  }
+
+  .panel-box h2,
+  main h2 {
+    font-size: 22px !important;
+    line-height: 1.25 !important;
+  }
+
+  .landing-title {
+    font-size: 36px;
+  }
+
+  .hero-portrait {
+    width: 240px;
+    height: 240px;
+  }
+
+  .orbit-ring,
+  .orbit-ring-2 {
+    width: 290px;
+    height: 170px;
+  }
+
+  .banner-card {
+    flex-direction: column;
+    padding: 22px 18px;
+    text-align: center;
+  }
+
+  .banner-card h2 {
+    font-size: 26px;
+  }
+
+  .banner-card img {
+    width: 100%;
+    height: 180px;
+  }
+
+  .auth-card {
+    padding: 28px 20px;
+  }
+
+  .scan-stage-wide {
+    height: 400px !important;
+    border-radius: 18px !important;
+  }
+
+  .face-oval-guide {
+    width: 200px !important;
+    height: 270px !important;
+  }
+
+  .ar-camera-box {
+    height: 380px !important;
+    max-width: 100% !important;
+  }
+
+  .undertone-slide {
+    padding: 6px 44px !important;
+  }
+
+  .history-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .badge-pill {
+    font-size: 10px;
+    padding: 4px 10px;
+    white-space: normal;
+  }
 }
